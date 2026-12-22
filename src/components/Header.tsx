@@ -58,10 +58,10 @@ export function Header({ home }: { home: boolean }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="header">
+    <header className={home ? 'header header--home' : 'header'}>
       <div className="container header__bar">
-        <Link to="/" className="logo">
-          alejandro<span>.</span>sánchez
+        <Link to="/" className="logo" aria-label={t.ui.logoLabel}>
+          alejandro.sánchez<span>.</span>cuétara
         </Link>
 
         {home ? (

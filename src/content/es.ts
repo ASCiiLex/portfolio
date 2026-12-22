@@ -18,9 +18,11 @@ export const es: Content = {
       description: 'La página que buscas no existe.',
     },
     caseSuffix: 'Caso de estudio · Alejandro Sánchez Cuétara',
+    jobTitle: 'Desarrollador Full Stack',
   },
   ui: {
     skip: 'Saltar al contenido',
+    logoLabel: 'Alejandro Sánchez Cuétara, ir al inicio',
     navLabel: 'Principal',
     menu: 'Menú',
     langLabel: 'Idioma',

@@ -69,9 +69,10 @@ export interface TimelineItem {
 }
 
 export interface Content {
-  seo: { home: Seo; privacy: Seo; notFound: Seo; caseSuffix: string }
+  seo: { home: Seo; privacy: Seo; notFound: Seo; caseSuffix: string; jobTitle: string }
   ui: {
     skip: string
+    logoLabel: string
     navLabel: string
     menu: string
     langLabel: string

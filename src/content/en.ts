@@ -19,9 +19,11 @@ export const en: Content = {
       description: 'The page you are looking for does not exist.',
     },
     caseSuffix: 'Case study · Alejandro Sánchez Cuétara',
+    jobTitle: 'Full Stack Developer',
   },
   ui: {
     skip: 'Skip to content',
+    logoLabel: 'Alejandro Sánchez Cuétara, go to the home page',
     navLabel: 'Main',
     menu: 'Menu',
     langLabel: 'Language',

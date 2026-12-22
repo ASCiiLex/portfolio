@@ -173,3 +173,66 @@ describe('formulario «¿Qué necesitas?»', () => {
     expect(await screen.findByText('¡Recibido!')).toBeInTheDocument()
   })
 })
+
+describe('nombre y SEO', () => {
+  const jsonLd = () =>
+    JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}')
+
+  it('el logotipo lleva el nombre completo y su etiqueta accesible', () => {
+    renderAt('/')
+    const logo = screen.getByRole('link', { name: 'Alejandro Sánchez Cuétara, ir al inicio' })
+    expect(logo).toHaveTextContent('alejandro.sánchez.cuétara')
+    expect(logo).toHaveAttribute('href', '/')
+  })
+
+  it.each(['/', '/proyectos/revealless', '/privacidad', '/no-existe'])(
+    'un único <h1> en %s',
+    (path) => {
+      renderAt(path)
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    },
+  )
+
+  it('títulos por ruta e idioma', async () => {
+    const user = userEvent.setup()
+    renderAt('/proyectos/revealless')
+    expect(document.title).toBe('RevealLess · Caso de estudio · Alejandro Sánchez Cuétara')
+    await user.click(screen.getByRole('button', { name: 'EN' }))
+    expect(document.title).toBe('RevealLess · Case study · Alejandro Sánchez Cuétara')
+    await user.click(screen.getByRole('link', { name: /go to the home page/ }))
+    expect(document.title).toBe('Alejandro Sánchez Cuétara · Full Stack Developer')
+  })
+
+  it('la portada publica un Person en JSON-LD en el idioma activo', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+    expect(jsonLd()).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: 'Alejandro Sánchez Cuétara',
+      jobTitle: 'Desarrollador Full Stack',
+      sameAs: [
+        'https://www.linkedin.com/in/alejandro-sanchez-cuetara',
+        'https://github.com/ASCiiLex',
+      ],
+      knowsAbout: ['Django', 'React', 'TypeScript', 'PostgreSQL'],
+    })
+    expect(jsonLd().email).toMatch(/^alejandrosanchezcuetara@/)
+    expect(jsonLd().alumniOf.map((o: { name: string }) => o.name)).toEqual([
+      'Conquer Blocks',
+      'ICEMD',
+      'ESIC',
+      'URJC',
+    ])
+    // Sin dominio todavía, sin url.
+    expect(jsonLd()).not.toHaveProperty('url')
+
+    await user.click(screen.getByRole('button', { name: 'EN' }))
+    expect(jsonLd().jobTitle).toBe('Full Stack Developer')
+  })
+
+  it('solo la portada lleva JSON-LD', () => {
+    renderAt('/proyectos/revealless')
+    expect(document.querySelector('script[type="application/ld+json"]')).toBeNull()
+  })
+})

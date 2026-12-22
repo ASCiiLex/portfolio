@@ -6,6 +6,10 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/alejandro-sanchez-cuetara',
   cv: '/cv/CV_Alejandro_Sanchez_Cuetara_Full_Stack.pdf',
   photo: '/img/foto.jpg',
+  // [pendiente] dominio definitivo (paso 5), p. ej. 'https://…'. Vacío: no se publica en el JSON-LD.
+  url: '',
+  alumniOf: ['Conquer Blocks', 'ICEMD', 'ESIC', 'URJC'],
+  knowsAbout: ['Django', 'React', 'TypeScript', 'PostgreSQL'],
 } as const
 
 // Orden de las secciones de la portada: su id es el ancla.

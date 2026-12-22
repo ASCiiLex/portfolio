@@ -80,4 +80,4 @@ Notas:
 
 `npm run build` genera un sitio estático en `dist/`. Las rutas de la SPA ya tienen fallback a `index.html` en Vercel (`vercel.json`) y en Netlify (`public/_redirects`). En GitHub Pages haría falta copiar `dist/index.html` a `dist/404.html`.
 
-Con el dominio definitivo: sustituye `[pendiente-dominio]` en `public/sitemap.xml`, activa la línea `Sitemap` de `public/robots.txt` y añade `og:url` y `og:image` en `index.html`.
+Con el dominio definitivo: rellena `url` en `src/content/site.ts` (se añade solo al JSON-LD de la portada), sustituye `[pendiente-dominio]` en `public/sitemap.xml`, activa la línea `Sitemap` de `public/robots.txt` y añade `og:url` y `og:image` en `index.html`.
