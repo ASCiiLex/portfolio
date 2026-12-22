@@ -3,10 +3,11 @@ import { Eyebrow } from '../components/Eyebrow'
 import { ArrowRight, ArrowUpRight } from '../components/icons'
 import { Shot } from '../components/Shot'
 import { site } from '../content/site'
-import { publishedCases, useLang } from '../i18n'
+import { useLang } from '../i18n'
+import { publishedCases } from '../routes'
 
 export function Projects() {
-  const { t } = useLang()
+  const { t, to } = useLang()
   const p = t.projects
 
   return (
@@ -36,7 +37,7 @@ export function Projects() {
                     <li key={chip}>{chip}</li>
                   ))}
                 </ul>
-                <Link to={`/proyectos/${c.slug}`} className="card__link">
+                <Link to={to(`/proyectos/${c.slug}`)} className="card__link">
                   {p.viewCase}
                   <span className="sr-only">: {c.name}</span>
                   <ArrowRight />

@@ -358,18 +358,20 @@ h2 {
   font-family: var(--font-mono);
   font-size: 12px;
 }
-.lang button {
-  border: 0;
+.lang a {
   border-radius: 999px;
   min-width: 44px;
   min-height: 36px;
   padding: 0 10px;
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--text-3);
-  font: inherit;
-  cursor: pointer;
 }
-.lang button[aria-pressed='true'] {
+.lang a:hover {
+  color: var(--ink);
+}
+.lang a[aria-current='true'] {
   background: var(--ink);
   color: var(--bg);
 }
@@ -664,7 +666,7 @@ img.shot {
   gap: 24px;
 }
 .soon {
-  flex: 1 1 420px;
+  flex: 999 1 420px;
   border: 1px dashed var(--border-3);
   border-radius: 16px;
   padding: 22px 24px;
@@ -689,7 +691,8 @@ img.shot {
   color: var(--text-2);
 }
 .more {
-  flex: 0 1 320px;
+  /* ~320 px junto a .soon; ancho completo cuando baja de línea */
+  flex: 1 1 320px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1354,6 +1357,11 @@ img.shot {
   flex-direction: column;
   align-items: flex-end;
   color: #ffffff;
+}
+@media (max-width: 560px) {
+  .case-nav__next {
+    align-items: flex-start;
+  }
 }
 .case-nav__next .mono {
   font-size: 12px;

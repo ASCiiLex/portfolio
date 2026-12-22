@@ -3,17 +3,18 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
-import { LangProvider } from './i18n'
+import { site } from './content/site'
+import { basePath, langOf, localize } from './routes'
 
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <LangProvider>
-        <App />
-      </LangProvider>
+      <App />
     </MemoryRouter>,
   )
 }
+
+const langLink = (name: 'ES' | 'EN') => screen.getByRole('link', { name })
 
 const headline = () => screen.getByRole('heading', { level: 1 })
 
@@ -35,22 +36,41 @@ describe('portada', () => {
 })
 
 describe('idioma', () => {
-  it('cambia a inglés, actualiza <html lang> y recuerda la elección', async () => {
-    const user = userEvent.setup()
-    const { unmount } = renderAt('/')
-    const en = screen.getByRole('button', { name: 'EN' })
-    expect(en).toHaveAttribute('aria-pressed', 'false')
+  it('el selector enlaza la misma página en el otro idioma', () => {
+    renderAt('/proyectos/revealless')
+    expect(langLink('ES')).toHaveAttribute('aria-current', 'true')
+    expect(langLink('EN')).toHaveAttribute('href', '/en/proyectos/revealless')
+    expect(langLink('EN')).toHaveAttribute('hreflang', 'en')
+  })
 
-    await user.click(en)
+  it('cambia a inglés, actualiza <html lang> y guarda la elección', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+
+    await user.click(langLink('EN'))
 
     expect(headline()).toHaveTextContent('Full Stack developer with a business mindset.')
-    expect(en).toHaveAttribute('aria-pressed', 'true')
+    expect(langLink('EN')).toHaveAttribute('aria-current', 'true')
+    expect(langLink('ES')).toHaveAttribute('href', '/')
     expect(document.documentElement.lang).toBe('en')
     expect(localStorage.getItem('lang')).toBe('en')
+  })
 
-    unmount()
-    renderAt('/')
+  it('/en/ sirve la versión inglesa con enlaces en inglés', () => {
+    renderAt('/en/')
     expect(headline()).toHaveTextContent('Full Stack developer')
+    const links = screen.getAllByRole('link', { name: /View case study/ })
+    expect(links[0]).toHaveAttribute('href', '/en/proyectos/revealless')
+  })
+
+  it('mapea rutas entre idiomas', () => {
+    expect(localize('/', 'en')).toBe('/en/')
+    expect(localize('/#proyectos', 'en')).toBe('/en/#proyectos')
+    expect(localize('/privacidad', 'es')).toBe('/privacidad')
+    expect(basePath('/en/')).toBe('/')
+    expect(basePath('/en/proyectos/revealless/')).toBe('/proyectos/revealless')
+    expect(langOf('/en')).toBe('en')
+    expect(langOf('/enlace')).toBe('es')
   })
 })
 
@@ -75,6 +95,11 @@ describe('rutas', () => {
   it.each(['/no-existe', '/proyectos/no-existe', '/proyectos/iris'])('404 en %s', (path) => {
     renderAt(path)
     expect(headline()).toHaveTextContent('Esta página no existe.')
+  })
+
+  it('la 404 bajo /en/ sale en inglés', () => {
+    renderAt('/en/no-existe')
+    expect(headline()).toHaveTextContent('This page does not exist.')
   })
 })
 
@@ -197,7 +222,7 @@ describe('nombre y SEO', () => {
     const user = userEvent.setup()
     renderAt('/proyectos/revealless')
     expect(document.title).toBe('RevealLess · Caso de estudio · Alejandro Sánchez Cuétara')
-    await user.click(screen.getByRole('button', { name: 'EN' }))
+    await user.click(langLink('EN'))
     expect(document.title).toBe('RevealLess · Case study · Alejandro Sánchez Cuétara')
     await user.click(screen.getByRole('link', { name: /go to the home page/ }))
     expect(document.title).toBe('Alejandro Sánchez Cuétara · Full Stack Developer')
@@ -224,10 +249,9 @@ describe('nombre y SEO', () => {
       'ESIC',
       'URJC',
     ])
-    // Sin dominio todavía, sin url.
-    expect(jsonLd()).not.toHaveProperty('url')
+    expect(jsonLd().url).toBe(`${site.url}/`)
 
-    await user.click(screen.getByRole('button', { name: 'EN' }))
+    await user.click(langLink('EN'))
     expect(jsonLd().jobTitle).toBe('Full Stack Developer')
   })
 

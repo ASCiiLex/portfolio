@@ -2,12 +2,17 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
+// Los tests del prerender corren en Node, sin DOM.
+const dom = typeof window !== 'undefined'
+
 // jsdom no implementa el scroll.
-window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
+if (dom) window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
 
 afterEach(() => {
-  cleanup()
-  localStorage.clear()
+  if (dom) {
+    cleanup()
+    localStorage.clear()
+  }
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })

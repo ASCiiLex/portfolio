@@ -22,7 +22,7 @@ const EMPTY: CaseForm = {
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
 export function Need() {
-  const { t } = useLang()
+  const { t, to } = useLang()
   const n = t.need
   const f = n.form
   const [form, setForm] = useState<CaseForm>(EMPTY)
@@ -216,7 +216,7 @@ export function Need() {
                 />
                 <label htmlFor="f-consent">
                   {f.consentBefore}
-                  <Link to="/privacidad">{f.consentLink}</Link>
+                  <Link to={to('/privacidad')}>{f.consentLink}</Link>
                   {f.consentAfter}
                 </label>
                 {errorText('consent')}

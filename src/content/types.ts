@@ -49,6 +49,8 @@ export interface CaseStudy {
   stack: string[]
   links: ExtLink[]
   cover: Shot
+  // Imagen Open Graph propia (1200×630, en public/); sin ella, la de por defecto.
+  ogImage?: string
   problem: string
   constraints: string
   decisions: Decision[]

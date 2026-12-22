@@ -27,3 +27,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Build de servidor del prerender y revisión visual
+dist-server
+review

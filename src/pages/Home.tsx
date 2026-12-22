@@ -5,11 +5,10 @@ import { Hero } from '../sections/Hero'
 import { Need } from '../sections/Need'
 import { Projects } from '../sections/Projects'
 import { Timeline } from '../sections/Timeline'
-import { personJsonLd, toJsonLd, useSeo } from '../seo'
+import { personJsonLd, toJsonLd } from '../seo'
 
 export function Home() {
   const { t } = useLang()
-  useSeo(t.seo.home)
 
   return (
     <>

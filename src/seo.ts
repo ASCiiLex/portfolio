@@ -1,6 +1,92 @@
-import { useEffect } from 'react'
 import { site } from './content/site'
-import type { Seo } from './content/types'
+import type { Lang, Seo } from './content/types'
+import { basePath, contents, langOf, LANGS, localize, pagePaths, publishedCases } from './routes'
+
+export interface PageMeta extends Seo {
+  lang: Lang
+  path: string
+  image: string
+  // Sin versiones en otro idioma ni canonical: la 404.
+  indexable: boolean
+}
+
+export const absolute = (path: string) => `${site.url}${path}`
+
+const OG_LOCALE: Record<Lang, string> = { es: 'es_ES', en: 'en_GB' }
+
+// Metadatos de cualquier ruta; la misma lógica sirve al prerender y al cliente.
+export function pageMeta(pathname: string): PageMeta {
+  const lang = langOf(pathname)
+  const t = contents[lang]
+  const base = basePath(pathname)
+  const page = (seo: Seo, image?: string): PageMeta => ({
+    ...seo,
+    lang,
+    path: localize(base, lang),
+    image: image ?? `/og/default-${lang}.png`,
+    indexable: true,
+  })
+
+  if (base === '/') return page(t.seo.home)
+  if (base === '/privacidad') return page(t.seo.privacy)
+  const slug = base.match(/^\/proyectos\/([^/]+)$/)?.[1]
+  const c = publishedCases(t).find((x) => x.slug === slug)
+  if (c)
+    return page({ title: `${c.name} · ${t.seo.caseSuffix}`, description: c.tagline }, c.ogImage)
+  return { ...page(t.seo.notFound), path: pathname, indexable: false }
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+export function headTags(m: PageMeta): string {
+  const base = basePath(m.path)
+  const meta = (attr: 'name' | 'property', key: string, value: string) =>
+    `<meta ${attr}="${key}" content="${esc(value)}" />`
+  const link = (rel: string, href: string, hreflang?: string) =>
+    `<link rel="${rel}"${hreflang ? ` hreflang="${hreflang}"` : ''} href="${esc(absolute(href))}" />`
+
+  const tags = [
+    `<title>${esc(m.title)}</title>`,
+    meta('name', 'description', m.description),
+    ...(m.indexable
+      ? [
+          link('canonical', m.path),
+          ...LANGS.map((l) => link('alternate', localize(base, l), l)),
+          link('alternate', base, 'x-default'),
+          meta('property', 'og:url', absolute(m.path)),
+        ]
+      : [meta('name', 'robots', 'noindex')]),
+    meta('property', 'og:type', 'website'),
+    meta('property', 'og:site_name', site.name),
+    meta('property', 'og:locale', OG_LOCALE[m.lang]),
+    meta('property', 'og:title', m.title),
+    meta('property', 'og:description', m.description),
+    meta('property', 'og:image', absolute(m.image)),
+    meta('property', 'og:image:width', '1200'),
+    meta('property', 'og:image:height', '630'),
+    meta('name', 'twitter:card', 'summary_large_image'),
+  ]
+  return tags.join('\n    ')
+}
+
+export function sitemapXml(): string {
+  const urls = pagePaths().flatMap((base) => {
+    const alternates = LANGS.map(
+      (l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${absolute(localize(base, l))}"/>`,
+    ).join('')
+    return LANGS.map((l) => `  <url><loc>${absolute(localize(base, l))}</loc>${alternates}</url>`)
+  })
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...urls,
+    '</urlset>',
+    '',
+  ].join('\n')
+}
+
+export const robotsTxt = () => `User-agent: *\nAllow: /\n\nSitemap: ${absolute('/sitemap.xml')}\n`
 
 // Datos estructurados schema.org de la portada.
 export function personJsonLd(jobTitle: string) {
@@ -10,7 +96,7 @@ export function personJsonLd(jobTitle: string) {
     name: site.name,
     jobTitle,
     email: site.email,
-    ...(site.url ? { url: site.url } : {}),
+    url: absolute('/'),
     sameAs: [site.linkedin, site.github],
     alumniOf: site.alumniOf.map((name) => ({ '@type': 'EducationalOrganization', name })),
     knowsAbout: site.knowsAbout,
@@ -19,17 +105,3 @@ export function personJsonLd(jobTitle: string) {
 
 // `<` escapado para que ningún texto pueda cerrar el <script>.
 export const toJsonLd = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c')
-
-function setMeta(selector: string, value: string) {
-  document.head.querySelector(selector)?.setAttribute('content', value)
-}
-
-// Actualiza las etiquetas de index.html para la ruta y el idioma actuales.
-export function useSeo({ title, description }: Seo) {
-  useEffect(() => {
-    document.title = title
-    setMeta('meta[name="description"]', description)
-    setMeta('meta[property="og:title"]', title)
-    setMeta('meta[property="og:description"]', description)
-  }, [title, description])
-}

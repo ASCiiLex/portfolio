@@ -2,8 +2,8 @@ import { Link, useParams } from 'react-router'
 import { ArrowLeft } from '../components/icons'
 import { Shot } from '../components/Shot'
 import type { CaseStudy as Case } from '../content/types'
-import { publishedCases, useLang } from '../i18n'
-import { useSeo } from '../seo'
+import { useLang } from '../i18n'
+import { publishedCases } from '../routes'
 import { NotFound } from './NotFound'
 
 function Heading({ n, children }: { n: number; children: string }) {
@@ -28,9 +28,8 @@ export function CaseStudy() {
 }
 
 function CaseView({ c, n, next }: { c: Case; n: number; next: Case }) {
-  const { t } = useLang()
+  const { t, to } = useLang()
   const cs = t.caseStudy
-  useSeo({ title: `${c.name} · ${t.seo.caseSuffix}`, description: c.tagline })
 
   return (
     <>
@@ -150,11 +149,11 @@ function CaseView({ c, n, next }: { c: Case; n: number; next: Case }) {
 
       <nav aria-label={cs.navLabel} className="case-nav">
         <div className="container case-nav__bar">
-          <Link to="/#proyectos" className="case-nav__back">
+          <Link to={to('/#proyectos')} className="case-nav__back">
             <ArrowLeft />
             {cs.back}
           </Link>
-          <Link to={`/proyectos/${next.slug}`} className="case-nav__next">
+          <Link to={to(`/proyectos/${next.slug}`)} className="case-nav__next">
             <span className="mono">{cs.nextCase}</span>
             <span>{next.name} →</span>
           </Link>

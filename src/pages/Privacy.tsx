@@ -1,10 +1,8 @@
 import { Link } from 'react-router'
 import { useLang } from '../i18n'
-import { useSeo } from '../seo'
 
 export function Privacy() {
-  const { t } = useLang()
-  useSeo(t.seo.privacy)
+  const { t, to } = useLang()
 
   return (
     <section className="container page">
@@ -14,7 +12,7 @@ export function Privacy() {
           {text}
         </p>
       ))}
-      <Link to="/" className="btn btn--secondary">
+      <Link to={to('/')} className="btn btn--secondary">
         {t.privacy.back}
       </Link>
     </section>

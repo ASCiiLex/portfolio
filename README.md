@@ -5,12 +5,13 @@ Web personal y portfolio: portada con proyectos, trayectoria y un formulario «�
 ## Stack
 
 - React 19 + TypeScript (strict) + Vite
-- React Router: `/`, `/proyectos/:slug`, `/privacidad` y 404 propia
-- i18n con un contexto propio (`src/i18n.tsx`) y contenidos tipados por idioma
+- React Router: `/`, `/proyectos/:slug`, `/privacidad` y 404 propia; en inglés, las mismas rutas con el prefijo `/en/`
+- Prerender en el build: un HTML por ruta e idioma con su contenido y su `<head>` (título, descripción, Open Graph, canonical y hreflang)
+- i18n sin dependencias: el idioma sale de la URL (`src/i18n.ts`, `src/routes.ts`) y los contenidos están tipados por idioma
 - CSS plano con variables (`src/styles.css`): el modo oscuro sale de los mismos tokens con `light-dark()`
 - Fuentes autoalojadas con Fontsource: Space Grotesk, Inter y JetBrains Mono
 - Formulario con [Formspree](https://formspree.io)
-- Vitest + Testing Library, ESLint + Prettier
+- Vitest + Testing Library, ESLint + Prettier; Playwright (solo en desarrollo) para las imágenes Open Graph
 
 ## Arrancarlo
 
@@ -21,22 +22,23 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-| Script              | Qué hace                                         |
-| ------------------- | ------------------------------------------------ |
-| `npm run dev`       | Servidor de desarrollo                           |
-| `npm run build`     | Typecheck y build estático en `dist/`            |
-| `npm run preview`   | Sirve `dist/` en local                           |
-| `npm run typecheck` | Solo TypeScript                                  |
-| `npm run lint`      | ESLint                                           |
-| `npm run format`    | Prettier                                         |
-| `npm test`          | Tests (portada, idioma, rutas, 404 y formulario) |
+| Script              | Qué hace                                                    |
+| ------------------- | ----------------------------------------------------------- |
+| `npm run dev`       | Servidor de desarrollo                                      |
+| `npm run build`     | Typecheck, build y prerender de todas las rutas en `dist/`  |
+| `npm run preview`   | Sirve `dist/` en local                                      |
+| `npm run og`        | Regenera las imágenes Open Graph de `public/og/`            |
+| `npm run typecheck` | Solo TypeScript                                             |
+| `npm run lint`      | ESLint                                                      |
+| `npm run format`    | Prettier                                                    |
+| `npm test`          | Tests (portada, idioma, rutas, 404, formulario y prerender) |
 
 ## Editar contenidos
 
 Todo el texto vive en `src/content/`, separado de los componentes:
 
 - `es.ts` y `en.ts`: textos de cada idioma. Los dos cumplen el tipo `Content` (`types.ts`), así que TypeScript avisa si falta algo en uno de ellos.
-- `site.ts`: datos que no cambian con el idioma (email, enlaces, CV, foto y orden de las secciones).
+- `site.ts`: datos que no cambian con el idioma (dominio, email, enlaces, CV, foto y orden de las secciones).
 
 Los datos que faltan aparecen como `[pendiente]` en la web.
 
@@ -50,10 +52,9 @@ Archivos que hay que aportar en `public/`:
 
 1. Añade un objeto a `cases` en `es.ts` **y** en `en.ts`, con el mismo `slug` (el tipo `CaseStudy` dice qué campos lleva).
 2. Pon `published: true` para que salga en la portada y tenga ruta en `/proyectos/<slug>`. Con `false` queda preparado pero sin publicar, como Iris.
-3. Capturas: deja las imágenes en `public/proyectos/<slug>/` y añade `src` en `cover` y en cada `shots`, por ejemplo `{ src: '/proyectos/revealless/feed.webp', alt: '…', caption: '…' }`. Sin `src` se pinta un marcador con el texto alternativo. Usa WebP o AVIF: la portada del caso va a 16:8 y las demás a 4:3, con unos 1600 px de ancho como máximo. En Madrid Hand, nunca datos de pacientes.
-4. Añade la URL a `public/sitemap.xml`.
-
-El orden de `cases` es el de la portada y el de «Siguiente caso».
+3. Imagen para redes (opcional): una PNG de 1200×630 en `public/og/` y su ruta en `ogImage`. Sin ella se usa `public/og/default-<idioma>.png`.
+4. Capturas: deja las imágenes en `public/proyectos/<slug>/` y añade `src` en `cover` y en cada `shots`, por ejemplo `{ src: '/proyectos/revealless/feed.webp', alt: '…', caption: '…' }`. Sin `src` se pinta un marcador con el texto alternativo. Usa WebP o AVIF: la portada del caso va a 16:8 y las demás a 4:3, con unos 1600 px de ancho como máximo. En Madrid Hand, nunca datos de pacientes.
+   El build lo prerenderiza en los dos idiomas y lo añade al sitemap sin más pasos. El orden de `cases` es el de la portada y el de «Siguiente caso».
 
 ## Formulario «¿Qué necesitas?»
 
@@ -76,8 +77,22 @@ Notas:
 - El campo oculto `_gotcha` es un honeypot: si llega relleno, la web finge el éxito y no envía nada.
 - Si falta el endpoint o falla el envío, el formulario muestra el error y ofrece el email directo.
 
+## Idiomas
+
+El español está en la raíz y el inglés en `/en/` con las mismas rutas (`/en/proyectos/revealless`). Cada página declara `hreflang` hacia su otra versión y el selector ES/EN enlaza con ella. Al elegir idioma se guarda en `localStorage`, y en la siguiente visita un script del `<head>` lleva a esa versión antes de pintar. Los rastreadores no tienen esa preferencia, así que siempre ven la URL pedida.
+
+## Prerender
+
+`npm run build` compila el cliente, luego `src/entry-server.tsx` con el build SSR de Vite, y `scripts/prerender.js` escribe en `dist/`:
+
+- un `index.html` por ruta e idioma, con el contenido ya renderizado y su `<head>` propio;
+- `404.html` (con `noindex`), que los hostings estáticos sirven en cualquier ruta que no exista;
+- `sitemap.xml` (con `hreflang`) y `robots.txt`.
+
+En el navegador, React hidrata el HTML si es de esa misma ruta y, si no (la 404), pinta desde cero. Así no hay avisos de hidratación. No hace falta servidor en producción.
+
 ## Despliegue (paso 5, fuera de esta versión)
 
-`npm run build` genera un sitio estático en `dist/`. Las rutas de la SPA ya tienen fallback a `index.html` en Vercel (`vercel.json`) y en Netlify (`public/_redirects`). En GitHub Pages haría falta copiar `dist/index.html` a `dist/404.html`.
+`dist/` es un sitio estático. Vale cualquier hosting que sirva `carpeta/index.html` en `/carpeta` y `404.html` en lo que no exista: Netlify, Vercel, Cloudflare Pages o GitHub Pages. No hace falta configurar un fallback de SPA.
 
-Con el dominio definitivo: rellena `url` en `src/content/site.ts` (se añade solo al JSON-LD de la portada), sustituye `[pendiente-dominio]` en `public/sitemap.xml`, activa la línea `Sitemap` de `public/robots.txt` y añade `og:url` y `og:image` en `index.html`.
+Con el dominio definitivo, cambia `url` en `src/content/site.ts`. Es la única fuente de las URL absolutas (canonical, hreflang, `og:url`, `og:image`, sitemap, robots y JSON-LD). Hasta entonces vale `https://dominio-pendiente.invalid`: el dominio `.invalid` está reservado y no resuelve.
