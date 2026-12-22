@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alejandro Sánchez Cuétara · Desarrollador Full Stack</title>
+    <meta
+      name="description"
+      content="Construyo aplicaciones web con Django, React y PostgreSQL, desde el modelo de datos hasta el despliegue."
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAFAF8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1114" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Alejandro Sánchez Cuétara" />
+    <meta property="og:title" content="Alejandro Sánchez Cuétara · Desarrollador Full Stack" />
+    <meta
+      property="og:description"
+      content="Construyo aplicaciones web con Django, React y PostgreSQL, desde el modelo de datos hasta el despliegue."
+    />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <script>
+      // Idioma y tema guardados, antes del primer pintado para evitar parpadeos.
+      try {
+        var d = document.documentElement
+        var t = localStorage.getItem('theme')
+        if (t === 'light' || t === 'dark') d.dataset.theme = t
+        if (localStorage.getItem('lang') === 'en') d.lang = 'en'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

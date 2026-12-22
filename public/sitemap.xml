@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- [pendiente] sustituir [pendiente-dominio] por el dominio definitivo (paso 5). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://[pendiente-dominio]/</loc></url>
+  <url><loc>https://[pendiente-dominio]/proyectos/revealless</loc></url>
+  <url><loc>https://[pendiente-dominio]/proyectos/sistema-inventario</loc></url>
+  <url><loc>https://[pendiente-dominio]/proyectos/madrid-hand</loc></url>
+  <url><loc>https://[pendiente-dominio]/privacidad</loc></url>
+</urlset>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# [pendiente] activar con el dominio definitivo (paso 5):
+# Sitemap: https://[pendiente-dominio]/sitemap.xml

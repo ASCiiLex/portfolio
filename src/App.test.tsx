@@ -1,0 +1,175 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { describe, expect, it, vi } from 'vitest'
+import { App } from './App'
+import { LangProvider } from './i18n'
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <LangProvider>
+        <App />
+      </LangProvider>
+    </MemoryRouter>,
+  )
+}
+
+const headline = () => screen.getByRole('heading', { level: 1 })
+
+describe('portada', () => {
+  it('pinta el titular, las secciones y los tres casos publicados', () => {
+    renderAt('/')
+    expect(headline()).toHaveTextContent('Desarrollador Full Stack con visión de negocio.')
+    for (const name of ['Casos de estudio', 'Del negocio al código', 'Experiencia y formación']) {
+      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument()
+    }
+    const links = screen.getAllByRole('link', { name: /Ver caso de estudio/ })
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/proyectos/revealless',
+      '/proyectos/sistema-inventario',
+      '/proyectos/madrid-hand',
+    ])
+    expect(document.title).toBe('Alejandro Sánchez Cuétara · Desarrollador Full Stack')
+  })
+})
+
+describe('idioma', () => {
+  it('cambia a inglés, actualiza <html lang> y recuerda la elección', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderAt('/')
+    const en = screen.getByRole('button', { name: 'EN' })
+    expect(en).toHaveAttribute('aria-pressed', 'false')
+
+    await user.click(en)
+
+    expect(headline()).toHaveTextContent('Full Stack developer with a business mindset.')
+    expect(en).toHaveAttribute('aria-pressed', 'true')
+    expect(document.documentElement.lang).toBe('en')
+    expect(localStorage.getItem('lang')).toBe('en')
+
+    unmount()
+    renderAt('/')
+    expect(headline()).toHaveTextContent('Full Stack developer')
+  })
+})
+
+describe('rutas', () => {
+  it('muestra un caso de estudio con su siguiente caso', () => {
+    renderAt('/proyectos/revealless')
+    expect(headline()).toHaveTextContent('RevealLess')
+    expect(screen.getByText('Caso de estudio · 01')).toBeInTheDocument()
+    const nav = screen.getByRole('navigation', { name: 'Casos de estudio' })
+    expect(within(nav).getByRole('link', { name: /SistemaInventario/ })).toHaveAttribute(
+      'href',
+      '/proyectos/sistema-inventario',
+    )
+  })
+
+  it('el último caso enlaza con el primero', () => {
+    renderAt('/proyectos/madrid-hand')
+    const nav = screen.getByRole('navigation', { name: 'Casos de estudio' })
+    expect(within(nav).getByRole('link', { name: /RevealLess/ })).toBeInTheDocument()
+  })
+
+  it.each(['/no-existe', '/proyectos/no-existe', '/proyectos/iris'])('404 en %s', (path) => {
+    renderAt(path)
+    expect(headline()).toHaveTextContent('Esta página no existe.')
+  })
+})
+
+describe('formulario «¿Qué necesitas?»', () => {
+  const fillValid = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(screen.getByLabelText(/Nombre/), 'Ana')
+    await user.type(screen.getByLabelText(/^Email/), 'ana@empresa.com')
+    await user.type(screen.getByLabelText(/Cuéntame el caso/), 'Necesito un MVP.')
+    await user.click(screen.getByRole('checkbox'))
+  }
+
+  it('no envía con campos vacíos y marca cada error', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    renderAt('/')
+
+    await user.click(screen.getByRole('button', { name: 'Enviar mi caso' }))
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    const name = screen.getByLabelText(/Nombre/)
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+    expect(name).toHaveFocus()
+    expect(name).toHaveAccessibleDescription('Escribe tu nombre.')
+    expect(screen.getByText(/Escribe un email válido/)).toBeInTheDocument()
+    expect(screen.getByText(/Cuéntame en unas líneas/)).toBeInTheDocument()
+    expect(screen.getByText(/Necesito que aceptes/)).toBeInTheDocument()
+  })
+
+  it('envía al endpoint de la opción elegida y muestra el éxito', async () => {
+    const user = userEvent.setup()
+    vi.stubEnv('VITE_FORM_ENDPOINT_EMPLEO', 'https://example.test/empleo')
+    vi.stubEnv('VITE_FORM_ENDPOINT_PROYECTOS', 'https://example.test/proyectos')
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    renderAt('/')
+
+    const web = screen.getByRole('button', { name: /Un proyecto web/ })
+    await user.click(web)
+    expect(web).toHaveAttribute('aria-pressed', 'true')
+    await fillValid(user)
+    await user.click(screen.getByRole('button', { name: 'Enviar mi caso' }))
+
+    expect(fetchMock).toHaveBeenCalledOnce()
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://example.test/proyectos')
+    const body = JSON.parse(init.body as string)
+    expect(body._subject).toBe('[Portfolio] Un proyecto web · Ana')
+    expect(body.timeline).toBe('Lo antes posible')
+    expect(await screen.findByText('¡Recibido!')).toBeInTheDocument()
+  })
+
+  it('el empleo va a su propio endpoint', async () => {
+    const user = userEvent.setup()
+    vi.stubEnv('VITE_FORM_ENDPOINT_EMPLEO', 'https://example.test/empleo')
+    vi.stubEnv('VITE_FORM_ENDPOINT_PROYECTOS', 'https://example.test/proyectos')
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    renderAt('/')
+
+    await fillValid(user)
+    await user.click(screen.getByRole('button', { name: 'Enviar mi caso' }))
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://example.test/empleo')
+  })
+
+  it('si el envío falla, ofrece el email como alternativa y conserva los datos', async () => {
+    const user = userEvent.setup()
+    vi.stubEnv('VITE_FORM_ENDPOINT_EMPLEO', 'https://example.test/empleo')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }))
+    renderAt('/')
+
+    await fillValid(user)
+    await user.click(screen.getByRole('button', { name: 'Enviar mi caso' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(within(alert).getByRole('link')).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^mailto:/),
+    )
+    expect(screen.getByLabelText(/Nombre/)).toHaveValue('Ana')
+  })
+
+  it('con el honeypot relleno no envía nada', async () => {
+    const user = userEvent.setup()
+    vi.stubEnv('VITE_FORM_ENDPOINT_EMPLEO', 'https://example.test/empleo')
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const { container } = renderAt('/')
+
+    await fillValid(user)
+    await user.type(container.querySelector('input[name="_gotcha"]') as HTMLElement, 'spam')
+    await user.click(screen.getByRole('button', { name: 'Enviar mi caso' }))
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(await screen.findByText('¡Recibido!')).toBeInTheDocument()
+  })
+})
