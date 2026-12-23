@@ -31,3 +31,4 @@ dist-ssr
 # Build de servidor del prerender y revisión visual
 dist-server
 review
+*:Zone.Identifier

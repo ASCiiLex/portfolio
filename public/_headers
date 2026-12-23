@@ -1,0 +1,14 @@
+# Cabeceras de Cloudflare Pages. Las reglas que coinciden se suman en orden.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: DENY
+  # HTML y archivos sin hash: siempre se revalidan (con ETag), para que un despliegue
+  # no deje páginas en caché apuntando a /assets que ya no existen.
+  Cache-Control: public, max-age=0, must-revalidate
+
+# JS, CSS y fuentes llevan hash en el nombre: no cambian nunca.
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

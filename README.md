@@ -15,7 +15,7 @@ Web personal y portfolio: portada con proyectos, trayectoria y un formulario «�
 
 ## Arrancarlo
 
-Requiere Node 20 o posterior.
+Requiere Node 22 (fijado en `.nvmrc`, que también lee Cloudflare Pages).
 
 ```bash
 npm install
@@ -85,14 +85,35 @@ El español está en la raíz y el inglés en `/en/` con las mismas rutas (`/en/
 
 `npm run build` compila el cliente, luego `src/entry-server.tsx` con el build SSR de Vite, y `scripts/prerender.js` escribe en `dist/`:
 
-- un `index.html` por ruta e idioma, con el contenido ya renderizado y su `<head>` propio;
+- un HTML por ruta e idioma, con el contenido ya renderizado y su `<head>` propio: `/proyectos/revealless` va en `proyectos/revealless.html` y `/en/` en `en/index.html`, para que Cloudflare Pages sirva cada URL canónica sin redirigirla;
 - `404.html` (con `noindex`), que los hostings estáticos sirven en cualquier ruta que no exista;
 - `sitemap.xml` (con `hreflang`) y `robots.txt`.
 
 En el navegador, React hidrata el HTML si es de esa misma ruta y, si no (la 404), pinta desde cero. Así no hay avisos de hidratación. No hace falta servidor en producción.
 
-## Despliegue (paso 5, fuera de esta versión)
+## Despliegue
 
-`dist/` es un sitio estático. Vale cualquier hosting que sirva `carpeta/index.html` en `/carpeta` y `404.html` en lo que no exista: Netlify, Vercel, Cloudflare Pages o GitHub Pages. No hace falta configurar un fallback de SPA.
+Producción: **https://alejandrosanchezcuetara.pages.dev**, en Cloudflare Pages conectado a GitHub. Cada push a `main` despliega solo; cada rama tiene su vista previa (con `noindex`).
 
-Con el dominio definitivo, cambia `url` en `src/content/site.ts`. Es la única fuente de las URL absolutas (canonical, hreflang, `og:url`, `og:image`, sitemap, robots y JSON-LD). Hasta entonces vale `https://dominio-pendiente.invalid`: el dominio `.invalid` está reservado y no resuelve.
+Configuración del proyecto en Cloudflare (Workers & Pages → Create application → Pages → Import an existing Git repository):
+
+| Campo              | Valor                     |
+| ------------------ | ------------------------- |
+| Repositorio        | `ASCiiLex/portfolio`      |
+| Nombre             | `alejandrosanchezcuetara` |
+| Rama de producción | `main`                    |
+| Comando de build   | `npm run build`           |
+| Carpeta de salida  | `dist`                    |
+
+Variables de entorno de producción (Settings → Variables and Secrets): `VITE_FORM_ENDPOINT_EMPLEO` y `VITE_FORM_ENDPOINT_PROYECTOS`, con los endpoints de Formspree. Se leen en el build, así que tras cambiarlas hay que volver a desplegar. La versión de Node sale de `.nvmrc`.
+
+Lo que hace falta en `dist/` y ya genera el build:
+
+- Un HTML por ruta (ver «Prerender») y `404.html` en la raíz: Cloudflare la sirve con código 404 en cualquier ruta que no exista y, al estar en la raíz, desactiva su fallback de SPA. No hace falta `_redirects`.
+- `public/_headers`: caché de un año e inmutable para `/assets/*` (llevan hash), revalidación en cada visita para el HTML y lo demás, y cabeceras de seguridad (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`).
+
+### Cambiar al dominio propio
+
+1. Cambia `url` en `src/content/site.ts` (sin barra final). Es la única fuente de las URL absolutas: canonical, hreflang, `og:url`, `og:image`, sitemap, robots y JSON-LD.
+2. En Cloudflare, en el proyecto: Custom domains → Set up a custom domain.
+3. Haz push a `main` y, en Formspree, añade el dominio nuevo a la restricción por dominio.

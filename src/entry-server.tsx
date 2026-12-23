@@ -16,6 +16,15 @@ export const outputPaths = () => [
   NOT_FOUND,
 ]
 
+// Archivo de dist/ de cada ruta. Cloudflare Pages sirve /ruta desde ruta.html tal cual;
+// con ruta/index.html redirigiría a /ruta/ y la URL canónica no respondería 200.
+export const outputFile = (url: string) =>
+  url === NOT_FOUND
+    ? '404.html'
+    : url.endsWith('/')
+      ? `${url.slice(1)}index.html`
+      : `${url.slice(1)}.html`
+
 const HTML = '<html lang="es">'
 const HEAD = '<!--head-->'
 const ROOT = '<div id="root"></div>'

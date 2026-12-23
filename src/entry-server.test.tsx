@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { site } from './content/site'
-import { NOT_FOUND, outputPaths, renderPage } from './entry-server'
+import { NOT_FOUND, outputFile, outputPaths, renderPage } from './entry-server'
 import { robotsTxt, sitemapXml } from './seo'
 
 const template = `<!doctype html><html lang="es"><head><!--head--></head><body><div id="root"></div></body></html>`
@@ -59,5 +59,13 @@ describe('prerender', () => {
     expect(xml.match(/<url>/g)).toHaveLength(10)
     expect(xml).toContain(`<loc>${site.url}/en/</loc>`)
     expect(robotsTxt()).toContain(`Sitemap: ${site.url}/sitemap.xml`)
+  })
+
+  it('escribe cada ruta en un archivo que Cloudflare Pages sirve sin redirigir', () => {
+    expect(outputFile('/')).toBe('index.html')
+    expect(outputFile('/en/')).toBe('en/index.html')
+    expect(outputFile('/proyectos/revealless')).toBe('proyectos/revealless.html')
+    expect(outputFile('/en/privacidad')).toBe('en/privacidad.html')
+    expect(outputFile(NOT_FOUND)).toBe('404.html')
   })
 })

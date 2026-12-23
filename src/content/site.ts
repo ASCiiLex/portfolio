@@ -6,9 +6,9 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/alejandro-sanchez-cuetara',
   cv: '/cv/CV_Alejandro_Sanchez_Cuetara_Full_Stack.pdf',
   photo: '/img/foto.jpg',
-  // [pendiente] dominio definitivo (paso 5). Única fuente de las URL absolutas:
-  // canonical, hreflang, og:url, og:image, sitemap y JSON-LD. El TLD .invalid está reservado y no resuelve.
-  url: 'https://dominio-pendiente.invalid',
+  // Única fuente de las URL absolutas: canonical, hreflang, og:url, og:image, sitemap, robots y JSON-LD.
+  // Sin barra final. Para el dominio propio basta con cambiarla y volver a desplegar.
+  url: 'https://alejandrosanchezcuetara.pages.dev',
   alumniOf: ['Conquer Blocks', 'ICEMD', 'ESIC', 'URJC'],
   knowsAbout: ['Django', 'React', 'TypeScript', 'PostgreSQL'],
 } as const
