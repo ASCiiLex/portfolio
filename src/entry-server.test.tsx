@@ -34,6 +34,9 @@ describe('prerender', () => {
   it('la 404 no se indexa ni declara canonical', () => {
     const html = renderPage(template, NOT_FOUND)
     expect(html).toContain('<meta name="robots" content="noindex" />')
+    expect(html).toContain(
+      '<title>Página no encontrada · Page not found · Alejandro Sánchez Cuétara</title>',
+    )
     expect(html).not.toContain('rel="canonical"')
   })
 

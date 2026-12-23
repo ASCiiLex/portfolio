@@ -15,8 +15,8 @@ export const en: Content = {
       description: 'How I handle the data you send me through the contact form.',
     },
     notFound: {
-      title: 'Page not found · Alejandro Sánchez Cuétara',
-      description: 'The page you are looking for does not exist.',
+      title: 'Página no encontrada · Page not found · Alejandro Sánchez Cuétara',
+      description: 'La página que buscas no existe. · The page you are looking for does not exist.',
     },
     caseSuffix: 'Case study · Alejandro Sánchez Cuétara',
     jobTitle: 'Full Stack Developer',

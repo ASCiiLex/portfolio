@@ -1397,6 +1397,14 @@ img.shot {
 .page .btn {
   margin-top: 16px;
 }
+.page__line {
+  display: block;
+}
+.page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

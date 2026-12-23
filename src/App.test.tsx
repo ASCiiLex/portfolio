@@ -92,15 +92,16 @@ describe('rutas', () => {
     expect(within(nav).getByRole('link', { name: /RevealLess/ })).toBeInTheDocument()
   })
 
-  it.each(['/no-existe', '/proyectos/no-existe', '/proyectos/iris'])('404 en %s', (path) => {
-    renderAt(path)
-    expect(headline()).toHaveTextContent('Esta página no existe.')
-  })
-
-  it('la 404 bajo /en/ sale en inglés', () => {
-    renderAt('/en/no-existe')
-    expect(headline()).toHaveTextContent('This page does not exist.')
-  })
+  it.each(['/no-existe', '/proyectos/no-existe', '/proyectos/iris', '/en/no-existe'])(
+    '404 bilingüe en %s, con enlace a la portada de cada idioma',
+    (path) => {
+      renderAt(path)
+      expect(headline()).toHaveTextContent('Esta página no existe.This page does not exist.')
+      expect(screen.getByText('This page does not exist.')).toHaveAttribute('lang', 'en')
+      expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/')
+      expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/en/')
+    },
+  )
 })
 
 describe('formulario «¿Qué necesitas?»', () => {
