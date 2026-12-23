@@ -99,13 +99,15 @@ const logo = (src, recolor) =>
   )
 
 // RevealLess sobre su marino, con los colores de su propia versión oscura (brand-src/RevealLess.PNG):
-// «Reveal» en crema y «Less» en azul claro, a partir del logo grande sin eslogan.
-const revealless = await logo(await dataUrl(join(brand, 'Logo_sf_ss.png'), 'image/png'), {
-  g0: 40,
-  g1: 160,
-  from: [0xf4, 0xee, 0xe5],
-  to: [0x6e, 0xc0, 0xf4],
-})
+// «Reveal» y el eslogan en crema y «Less» en azul claro, a partir de los logos grandes (2172 px).
+const reveallessColors = { g0: 40, g1: 160, from: [0xf4, 0xee, 0xe5], to: [0x6e, 0xc0, 0xf4] }
+const reveallessLogo = async (file) =>
+  logo(await dataUrl(join(brand, file), 'image/png'), reveallessColors)
+// La tarjeta lleva el logo con eslogan; el Open Graph, de momento, el que no lo lleva.
+const revealless = {
+  card: await reveallessLogo('Logo_sf.png'),
+  og: await reveallessLogo('Logo_sf_ss.png'),
+}
 // Madrid Hand en blanco, a partir de su versión azul más grande (614 px; la blanca solo tiene 348 px).
 const madridHand = await logo(await dataUrl(join(brand, 'IMAGOTIPO VERTICAL.png'), 'image/png'), {
   g0: 0,
@@ -119,7 +121,8 @@ const COVERS = {
   revealless: {
     bg: '#111A2C',
     foot: '#A9B4C8',
-    body: (og) => `<img src="${revealless}" style="width: ${og ? 560 : 500}px">`,
+    body: (og) =>
+      `<img src="${og ? revealless.og : revealless.card}" style="width: ${og ? 560 : 500}px">`,
   },
   'madrid-hand': {
     bg: '#0E1D54',
