@@ -107,7 +107,7 @@ export const es: Content = {
         desc: 'TFM (RevealLess) defendido y aprobado.',
       },
       {
-        when: 'En curso',
+        when: 'dic. 2026',
         kind: 'edu',
         title: 'Máster en Desarrollo Blockchain',
         place: 'Conquer Blocks',

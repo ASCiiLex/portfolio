@@ -108,7 +108,7 @@ export const en: Content = {
         desc: 'Master’s thesis (RevealLess) defended and passed.',
       },
       {
-        when: 'Ongoing',
+        when: 'Dec 2026',
         kind: 'edu',
         title: 'Master’s in Blockchain Development',
         place: 'Conquer Blocks',
