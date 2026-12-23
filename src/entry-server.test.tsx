@@ -41,7 +41,13 @@ describe('prerender', () => {
   })
 
   // Solo lista las rutas: Vite no carga los archivos hasta que se llama a cada import.
-  const inPublic = Object.keys(import.meta.glob('/public/**/*.{webp,jpg,png}'))
+  const inPublic = Object.keys(import.meta.glob('/public/**/*'))
+
+  it('ningún archivo de public/ cuelga de una carpeta con la ruta de una página', () => {
+    // Cloudflare podría tratar /proyectos/x como carpeta y redirigir a /proyectos/x/.
+    const pages = outputPaths().filter((u) => u !== NOT_FOUND && !u.endsWith('/'))
+    expect(inPublic.filter((f) => pages.some((u) => f.startsWith(`/public${u}/`)))).toEqual([])
+  })
 
   it('cada caso publicado tiene en public/ su portada (WebP y JPEG) y su Open Graph por idioma', () => {
     for (const lang of LANGS) {

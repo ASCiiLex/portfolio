@@ -1,6 +1,6 @@
 // Genera, en el tema oscuro de la web:
 // - public/og/default-{es,en}.png: Open Graph por defecto (1200×630);
-// - public/proyectos/<slug>/portada.{webp,jpg}: portada de marca de cada tarjeta (16:10);
+// - public/img/proyectos/<slug>/portada.{webp,jpg}: portada de marca de cada tarjeta (16:10);
 // - public/og/<slug>-{es,en}.png: la misma portada como Open Graph de cada caso.
 // Los logos salen de brand-src/, que no se sube al repositorio ni entra en el build.
 // Se ejecuta a mano: npm run og
@@ -106,9 +106,13 @@ const revealless = await logo(await dataUrl(join(brand, 'Logo_sf_ss.png'), 'imag
   from: [0xf4, 0xee, 0xe5],
   to: [0x6e, 0xc0, 0xf4],
 })
-const madridHand = await logo(
-  await dataUrl(join(brand, 'BLANCO_IMAGOTIPO_VERTICAL.png'), 'image/png'),
-)
+// Madrid Hand en blanco, a partir de su versión azul más grande (614 px; la blanca solo tiene 348 px).
+const madridHand = await logo(await dataUrl(join(brand, 'IMAGOTIPO VERTICAL.png'), 'image/png'), {
+  g0: 0,
+  g1: 1,
+  from: [0xff, 0xff, 0xff],
+  to: [0xff, 0xff, 0xff],
+})
 
 // Cada portada: fondo, contenido centrado y color del pie del Open Graph.
 const COVERS = {
@@ -117,11 +121,10 @@ const COVERS = {
     foot: '#A9B4C8',
     body: (og) => `<img src="${revealless}" style="width: ${og ? 560 : 500}px">`,
   },
-  // A tamaño nativo (348×242): la versión blanca no existe más grande.
   'madrid-hand': {
     bg: '#0E1D54',
     foot: '#AEB8DA',
-    body: (og) => `<img src="${madridHand}" style="height: ${og ? 250 : 232}px">`,
+    body: (og) => `<img src="${madridHand}" style="width: ${og ? 500 : 440}px">`,
   },
   // Sin logo: portada tipográfica con el verde de las tarjetas del prototipo.
   'sistema-inventario': {
@@ -179,7 +182,7 @@ for (const [lang, text] of Object.entries(LANGS)) {
 }
 
 for (const [slug, cover] of Object.entries(COVERS)) {
-  const dir = join(root, 'public', 'proyectos', slug)
+  const dir = join(root, 'public', 'img', 'proyectos', slug)
   await mkdir(dir, { recursive: true })
   // 800×500: el doble del ancho máximo de una tarjeta, para pantallas de alta densidad.
   const card = coverHtml(cover, { w: 800, h: 500, og: false })

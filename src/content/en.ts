@@ -280,7 +280,7 @@ export const en: Content = {
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/RevealLess' },
       ],
       cover: { alt: 'Main RevealLess screenshot: feed with a hidden spoiler' },
-      card: '/proyectos/revealless/portada',
+      card: '/img/proyectos/revealless/portada',
       ogImage: '/og/revealless-en.png',
       problem:
         'On social networks you cannot talk about a series without risking spoiling it for others, or having it spoiled for you.',
@@ -347,7 +347,7 @@ export const en: Content = {
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/SistemaInventario_Django' },
       ],
       cover: { alt: 'Main SistemaInventario screenshot: dashboard' },
-      card: '/proyectos/sistema-inventario/portada',
+      card: '/img/proyectos/sistema-inventario/portada',
       ogImage: '/og/sistema-inventario-en.png',
       problem:
         'A small business needs to know what stock it has, what it is worth and when to restock, without relying on spreadsheets.',
@@ -404,7 +404,7 @@ export const en: Content = {
       ],
       links: [{ label: 'madridhand.es', href: 'https://madridhand.es' }],
       cover: { alt: 'Main madridhand.es screenshot: home page' },
-      card: '/proyectos/madrid-hand/portada',
+      card: '/img/proyectos/madrid-hand/portada',
       ogImage: '/og/madrid-hand-en.png',
       problem:
         'The clinic needed an online presence and a way to attract patients without relying on the phone.',

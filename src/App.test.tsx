@@ -38,9 +38,9 @@ describe('portada', () => {
     const { container } = renderAt('/')
     const pictures = [...container.querySelectorAll('.card picture')]
     expect(pictures.map((p) => p.querySelector('source')?.getAttribute('srcset'))).toEqual([
-      '/proyectos/revealless/portada.webp',
-      '/proyectos/sistema-inventario/portada.webp',
-      '/proyectos/madrid-hand/portada.webp',
+      '/img/proyectos/revealless/portada.webp',
+      '/img/proyectos/sistema-inventario/portada.webp',
+      '/img/proyectos/madrid-hand/portada.webp',
     ])
     for (const p of pictures) {
       expect(p.querySelector('source')).toHaveAttribute('type', 'image/webp')

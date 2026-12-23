@@ -46,14 +46,14 @@ Archivos que hay que aportar en `public/`:
 
 - `public/img/foto.jpg`: foto de «Sobre mí» (se muestra a 132×164 px; mejor a 264×328 px o más).
 - `public/cv/CV_Alejandro_Sanchez_Cuetara_Full_Stack.pdf`: CV de los botones «Descargar CV».
-- Capturas: en `public/proyectos/<slug>/`, enlazadas desde el contenido con `src` (ver abajo).
+- Capturas: en `public/img/proyectos/<slug>/`, enlazadas desde el contenido con `src` (ver abajo).
 
 ## Añadir un caso de estudio
 
 1. Añade un objeto a `cases` en `es.ts` **y** en `en.ts`, con el mismo `slug` (el tipo `CaseStudy` dice qué campos lleva).
 2. Pon `published: true` para que salga en la portada y tenga ruta en `/proyectos/<slug>`. Con `false` queda preparado pero sin publicar, como Iris.
-3. Portada de la tarjeta e imagen para redes (opcionales): `card` es la ruta sin extensión de un `.webp` de 16:10 y su `.jpg` de respaldo (`/proyectos/<slug>/portada`), y `ogImage`, una PNG de 1200×630 por idioma (`/og/<slug>-<idioma>.png`). Las genera `npm run og` (ver «Portadas e imágenes Open Graph»). Sin `card`, la tarjeta muestra el marcador de `cover`; sin `ogImage`, se usa `public/og/default-<idioma>.png`.
-4. Capturas, solo dentro del caso: deja las imágenes en `public/proyectos/<slug>/` y añade `src` en `cover` y en cada `shots`, por ejemplo `{ src: '/proyectos/revealless/feed.webp', alt: '…', caption: '…' }`. Sin `src` se pinta un marcador con el texto alternativo. Usa WebP o AVIF: la portada del caso va a 16:8 y las demás a 4:3, con unos 1600 px de ancho como máximo. En Madrid Hand, nunca datos de pacientes.
+3. Portada de la tarjeta e imagen para redes (opcionales): `card` es la ruta sin extensión de un `.webp` de 16:10 y su `.jpg` de respaldo (`/img/proyectos/<slug>/portada`), y `ogImage`, una PNG de 1200×630 por idioma (`/og/<slug>-<idioma>.png`). Las genera `npm run og` (ver «Portadas e imágenes Open Graph»). Sin `card`, la tarjeta muestra el marcador de `cover`; sin `ogImage`, se usa `public/og/default-<idioma>.png`.
+4. Capturas, solo dentro del caso: deja las imágenes en `public/img/proyectos/<slug>/` (nunca en `public/proyectos/`: una carpeta con el nombre de una página haría que Cloudflare la tratara como carpeta) y añade `src` en `cover` y en cada `shots`, por ejemplo `{ src: '/img/proyectos/revealless/feed.webp', alt: '…', caption: '…' }`. Sin `src` se pinta un marcador con el texto alternativo. Usa WebP o AVIF: la portada del caso va a 16:8 y las demás a 4:3, con unos 1600 px de ancho como máximo. En Madrid Hand, nunca datos de pacientes.
    El build lo prerenderiza en los dos idiomas y lo añade al sitemap sin más pasos. El orden de `cases` es el de la portada y el de «Siguiente caso».
 
 ## Portadas e imágenes Open Graph
@@ -61,10 +61,10 @@ Archivos que hay que aportar en `public/`:
 `npm run og` (`scripts/og-image.js`) compone con Playwright, en el tema oscuro de la web:
 
 - `public/og/default-{es,en}.png`: la imagen Open Graph por defecto;
-- `public/proyectos/<slug>/portada.webp` y `.jpg` (800×500, 16:10): la portada de marca de cada tarjeta, al estilo de las tarjetas «Destacado» de LinkedIn;
+- `public/img/proyectos/<slug>/portada.webp` y `.jpg` (800×500, 16:10): la portada de marca de cada tarjeta, al estilo de las tarjetas «Destacado» de LinkedIn;
 - `public/og/<slug>-{es,en}.png`: la misma portada a 1200×630, con un pie «Caso de estudio» o «Case study».
 
-Las portadas son: RevealLess, con su logo sobre su marino y los colores de su versión oscura; Madrid Hand, con su logo blanco sobre su marino; y SistemaInventario, tipográfica, con el verde del prototipo. Los logos originales van en `brand-src/`, que está en `.gitignore`, así que no se sube ni entra en el build. Para regenerar las portadas hace falta tenerla en local; las imágenes generadas sí se suben.
+Las portadas son: RevealLess, con su logo sobre su marino y los colores de su versión oscura; Madrid Hand, con su logo recoloreado en blanco (desde la versión azul más grande) sobre su marino `#0E1D54`; y SistemaInventario, tipográfica, con el verde del prototipo. Los logos originales van en `brand-src/`, que está en `.gitignore`, así que no se sube ni entra en el build. Para regenerar las portadas hace falta tenerla en local; las imágenes generadas sí se suben.
 
 ## Formulario «¿Qué necesitas?»
 
