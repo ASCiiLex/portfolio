@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { site } from './content/site'
 import { NOT_FOUND, outputFile, outputPaths, renderPage } from './entry-server'
 import { contents, LANGS, publishedCases } from './routes'
-import { robotsTxt, sitemapXml } from './seo'
+import { pageMeta, robotsTxt, sitemapXml } from './seo'
 
 const template = `<!doctype html><html lang="es"><head><!--head--></head><body><div id="root"></div></body></html>`
 
@@ -42,6 +42,13 @@ describe('prerender', () => {
 
   // Solo lista las rutas: Vite no carga los archivos hasta que se llama a cada import.
   const inPublic = Object.keys(import.meta.glob('/public/**/*'))
+
+  it('ninguna página pasa de 125 caracteres en su description (y og:description)', () => {
+    const long = outputPaths()
+      .map((u) => [u, pageMeta(u).description] as const)
+      .filter(([, d]) => d.length > 125)
+    expect(long).toEqual([])
+  })
 
   it('ningún archivo de public/ cuelga de una carpeta con la ruta de una página', () => {
     // Cloudflare podría tratar /proyectos/x como carpeta y redirigir a /proyectos/x/.

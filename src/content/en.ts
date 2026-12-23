@@ -8,7 +8,7 @@ export const en: Content = {
     home: {
       title: 'Alejandro Sánchez Cuétara · Full Stack Developer',
       description:
-        'Full Stack developer with a business mindset. Web applications with Django, React and PostgreSQL, from the data model to deployment.',
+        'Full Stack developer with a business mindset: web apps with Django, React and PostgreSQL, from data model to deployment.',
     },
     privacy: {
       title: 'Privacy policy · Alejandro Sánchez Cuétara',

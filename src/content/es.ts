@@ -7,7 +7,7 @@ export const es: Content = {
     home: {
       title: 'Alejandro Sánchez Cuétara · Desarrollador Full Stack',
       description:
-        'Desarrollador Full Stack con visión de negocio. Aplicaciones web con Django, React y PostgreSQL, del modelo de datos al despliegue.',
+        'Full Stack con visión de negocio: aplicaciones web con Django, React y PostgreSQL, del modelo de datos al despliegue.',
     },
     privacy: {
       title: 'Política de privacidad · Alejandro Sánchez Cuétara',
