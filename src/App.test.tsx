@@ -35,6 +35,32 @@ describe('portada', () => {
   })
 })
 
+describe('tema', () => {
+  // El tema del sistema no cuenta: aunque prefiera claro, sale oscuro.
+  const prefersLight = () =>
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('light'), media: q }))
+
+  it('sin elección guardada es oscuro y el conmutador pasa a claro y lo guarda', async () => {
+    prefersLight()
+    const user = userEvent.setup()
+    renderAt('/')
+    expect(document.documentElement.dataset.theme).toBeUndefined()
+    await user.click(screen.getByRole('button', { name: 'Cambiar a modo claro' }))
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(localStorage.getItem('theme')).toBe('light')
+    await user.click(screen.getByRole('button', { name: 'Cambiar a modo oscuro' }))
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(localStorage.getItem('theme')).toBe('dark')
+    delete document.documentElement.dataset.theme
+  })
+
+  it('respeta el claro guardado en otra visita', () => {
+    localStorage.setItem('theme', 'light')
+    renderAt('/')
+    expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeInTheDocument()
+  })
+})
+
 describe('idioma', () => {
   it('el selector enlaza la misma página en el otro idioma', () => {
     renderAt('/proyectos/revealless')

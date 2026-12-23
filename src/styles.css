@@ -1,6 +1,7 @@
-/* Tokens del prototipo. light-dark() deriva el modo oscuro de cada token. */
+/* Tokens del prototipo. light-dark() deriva el modo oscuro de cada token.
+   Oscuro por defecto, sin seguir prefers-color-scheme; claro solo si el visitante lo elige. */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
   --bg: light-dark(#fafaf8, #0e1114);
   --surface: light-dark(#ffffff, #161a1f);
@@ -46,9 +47,6 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
 }
 
 *,

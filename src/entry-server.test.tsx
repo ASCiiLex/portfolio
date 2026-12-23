@@ -31,6 +31,10 @@ describe('prerender', () => {
     expect(html).toContain(`<meta property="og:locale" content="en_GB" />`)
   })
 
+  it('el HTML prerenderizado sale con el conmutador en oscuro', () => {
+    expect(renderPage(template, '/')).toContain('aria-label="Cambiar a modo claro"')
+  })
+
   it('la 404 no se indexa ni declara canonical', () => {
     const html = renderPage(template, NOT_FOUND)
     expect(html).toContain('<meta name="robots" content="noindex" />')

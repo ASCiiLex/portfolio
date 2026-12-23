@@ -8,23 +8,15 @@ import { ArrowLeft, Menu, Moon, Sun } from './icons'
 
 type Theme = 'light' | 'dark'
 
-const DARK = '(prefers-color-scheme: dark)'
 const themeListeners = new Set<() => void>()
 
-// Sin elección guardada manda el sistema (lo resuelve el CSS con light-dark()).
-function currentTheme(): Theme {
-  const saved = readStorage('theme')
-  if (saved === 'light' || saved === 'dark') return saved
-  return window.matchMedia?.(DARK).matches ? 'dark' : 'light'
-}
+// Sin elección guardada, oscuro: no sigue el tema del sistema.
+const currentTheme = (): Theme => (readStorage('theme') === 'light' ? 'light' : 'dark')
 
 function subscribeTheme(onChange: () => void) {
   themeListeners.add(onChange)
-  const media = window.matchMedia?.(DARK)
-  media?.addEventListener('change', onChange)
   return () => {
     themeListeners.delete(onChange)
-    media?.removeEventListener('change', onChange)
   }
 }
 
@@ -36,8 +28,8 @@ function setTheme(next: Theme) {
 
 function ThemeToggle() {
   const { t } = useLang()
-  // En el prerender y la hidratación vale 'light'; React sincroniza justo después.
-  const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => 'light' as const)
+  // En el prerender y la hidratación vale 'dark', el tema por defecto; React sincroniza justo después.
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => 'dark' as const)
 
   return (
     <button

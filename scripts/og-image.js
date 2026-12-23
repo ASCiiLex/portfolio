@@ -1,4 +1,4 @@
-// Genera public/og/default-{es,en}.png (1200×630). Se ejecuta a mano: npm run og
+// Genera public/og/default-{es,en}.png (1200×630), en el tema oscuro de la web. Se ejecuta a mano: npm run og
 import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,14 +25,14 @@ const html = ({ before, accent, after }) => `<!doctype html>
   @font-face { font-family: Display; src: url(${display}); font-weight: 300 700; }
   @font-face { font-family: Mono; src: url(${mono}); font-weight: 100 800; }
   * { margin: 0; box-sizing: border-box; }
-  body { width: 1200px; height: 630px; background: #FAFAF8; color: #111418; font-family: Display;
+  body { width: 1200px; height: 630px; background: #111418; color: #ECEEF1; font-family: Display;
     padding: 80px 88px; display: flex; flex-direction: column; justify-content: space-between;
-    border-bottom: 12px solid #1F5BFF; }
+    border-bottom: 12px solid #8FA6FF; }
   .logo { font-weight: 700; font-size: 30px; letter-spacing: -0.01em; }
-  .accent { color: #1F5BFF; }
+  .accent { color: #8FA6FF; }
   h1 { font-weight: 600; font-size: 92px; line-height: 1; letter-spacing: -0.035em; }
-  p { margin-top: 28px; font-weight: 500; font-size: 48px; letter-spacing: -0.02em; color: #3B4149; }
-  .stack { font-family: Mono; font-size: 24px; color: #4A515B; }
+  p { margin-top: 28px; font-weight: 500; font-size: 48px; letter-spacing: -0.02em; color: #BCC2CA; }
+  .stack { font-family: Mono; font-size: 24px; color: #A3AAB3; }
 </style></head><body>
   <div class="logo">alejandro.sánchez<span class="accent">.</span>cuétara</div>
   <div>

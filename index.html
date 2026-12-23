@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!--head-->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAFAF8" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1114" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0E1114" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
-      // Antes del primer pintado: tema guardado e idioma elegido en otra visita.
+      // Antes del primer pintado: tema guardado (sin él, oscuro por CSS) e idioma elegido en otra visita.
       try {
         var d = document.documentElement
         var t = localStorage.getItem('theme')

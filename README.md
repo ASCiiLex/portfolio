@@ -8,7 +8,7 @@ Web personal y portfolio: portada con proyectos, trayectoria y un formulario «�
 - React Router: `/`, `/proyectos/:slug`, `/privacidad` y 404 propia; en inglés, las mismas rutas con el prefijo `/en/`
 - Prerender en el build: un HTML por ruta e idioma con su contenido y su `<head>` (título, descripción, Open Graph, canonical y hreflang)
 - i18n sin dependencias: el idioma sale de la URL (`src/i18n.ts`, `src/routes.ts`) y los contenidos están tipados por idioma
-- CSS plano con variables (`src/styles.css`): el modo oscuro sale de los mismos tokens con `light-dark()`
+- CSS plano con variables (`src/styles.css`): el modo oscuro sale de los mismos tokens con `light-dark()`. Es el tema por defecto, sin seguir el del sistema; el claro solo se activa con el conmutador y se guarda en `localStorage`
 - Fuentes autoalojadas con Fontsource: Space Grotesk, Inter y JetBrains Mono
 - Formulario con [Formspree](https://formspree.io)
 - Vitest + Testing Library, ESLint + Prettier; Playwright (solo en desarrollo) para las imágenes Open Graph
@@ -22,16 +22,16 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-| Script              | Qué hace                                                    |
-| ------------------- | ----------------------------------------------------------- |
-| `npm run dev`       | Servidor de desarrollo                                      |
-| `npm run build`     | Typecheck, build y prerender de todas las rutas en `dist/`  |
-| `npm run preview`   | Sirve `dist/` en local                                      |
-| `npm run og`        | Regenera las imágenes Open Graph de `public/og/`            |
-| `npm run typecheck` | Solo TypeScript                                             |
-| `npm run lint`      | ESLint                                                      |
-| `npm run format`    | Prettier                                                    |
-| `npm test`          | Tests (portada, idioma, rutas, 404, formulario y prerender) |
+| Script              | Qué hace                                                     |
+| ------------------- | ------------------------------------------------------------ |
+| `npm run dev`       | Servidor de desarrollo                                       |
+| `npm run build`     | Typecheck, build y prerender de todas las rutas en `dist/`   |
+| `npm run preview`   | Sirve `dist/` en local                                       |
+| `npm run og`        | Regenera las imágenes Open Graph de `public/og/` (en oscuro) |
+| `npm run typecheck` | Solo TypeScript                                              |
+| `npm run lint`      | ESLint                                                       |
+| `npm run format`    | Prettier                                                     |
+| `npm test`          | Tests (portada, idioma, rutas, 404, formulario y prerender)  |
 
 ## Editar contenidos
 
