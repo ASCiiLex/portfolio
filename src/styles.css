@@ -576,6 +576,13 @@ h2 {
   overflow: hidden;
   background: var(--bg);
 }
+.card__cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
 .card__body {
   padding: 24px;
   display: flex;

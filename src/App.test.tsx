@@ -33,6 +33,22 @@ describe('portada', () => {
     ])
     expect(document.title).toBe('Alejandro Sánchez Cuétara · Desarrollador Full Stack')
   })
+
+  it('cada tarjeta lleva su portada de marca en WebP con JPEG de respaldo, sin capturas', () => {
+    const { container } = renderAt('/')
+    const pictures = [...container.querySelectorAll('.card picture')]
+    expect(pictures.map((p) => p.querySelector('source')?.getAttribute('srcset'))).toEqual([
+      '/proyectos/revealless/portada.webp',
+      '/proyectos/sistema-inventario/portada.webp',
+      '/proyectos/madrid-hand/portada.webp',
+    ])
+    for (const p of pictures) {
+      expect(p.querySelector('source')).toHaveAttribute('type', 'image/webp')
+      expect(p.querySelector('img')?.getAttribute('src')).toMatch(/\/portada\.jpg$/)
+      expect(p.querySelector('img')).toHaveAttribute('alt', '')
+    }
+    expect(container.querySelector('.card .shot')).toBeNull()
+  })
 })
 
 describe('tema', () => {

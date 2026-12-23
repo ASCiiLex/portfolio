@@ -28,6 +28,9 @@ dist-ssr
 .env.*
 !.env.example
 
+# Logos originales de los proyectos: solo los usa `npm run og`; no se suben ni se publican
+brand-src
+
 # Build de servidor del prerender y revisión visual
 dist-server
 review

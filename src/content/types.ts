@@ -49,6 +49,9 @@ export interface CaseStudy {
   stack: string[]
   links: ExtLink[]
   cover: Shot
+  // Portada de marca de la tarjeta (16:10): ruta sin extensión de un .webp y su .jpg de respaldo en public/.
+  // Sin ella, la tarjeta muestra el marcador de `cover`.
+  card?: string
   // Imagen Open Graph propia (1200×630, en public/); sin ella, la de por defecto.
   ogImage?: string
   problem: string

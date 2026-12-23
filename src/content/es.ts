@@ -277,6 +277,8 @@ export const es: Content = {
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/RevealLess' },
       ],
       cover: { alt: 'Captura principal de RevealLess: feed con un spoiler oculto' },
+      card: '/proyectos/revealless/portada',
+      ogImage: '/og/revealless-es.png',
       problem:
         'En las redes sociales no se puede hablar de una serie sin arriesgarte a destripársela a otros, o a que te la destripen a ti.',
       constraints:
@@ -344,6 +346,8 @@ export const es: Content = {
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/SistemaInventario_Django' },
       ],
       cover: { alt: 'Captura principal de SistemaInventario: dashboard' },
+      card: '/proyectos/sistema-inventario/portada',
+      ogImage: '/og/sistema-inventario-es.png',
       problem:
         'Un pequeño negocio necesita saber qué stock tiene, cuánto vale y cuándo reponer, sin depender de hojas de cálculo.',
       constraints:
@@ -400,6 +404,8 @@ export const es: Content = {
       links: [{ label: 'madridhand.es', href: 'https://madridhand.es' }],
       // Capturas sin datos de pacientes.
       cover: { alt: 'Captura principal de madridhand.es: portada' },
+      card: '/proyectos/madrid-hand/portada',
+      ogImage: '/og/madrid-hand-es.png',
       problem:
         'La clínica necesitaba presencia online y una forma de captar pacientes sin depender del teléfono.',
       constraints:

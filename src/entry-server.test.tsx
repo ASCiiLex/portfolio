@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { site } from './content/site'
 import { NOT_FOUND, outputFile, outputPaths, renderPage } from './entry-server'
+import { contents, LANGS, publishedCases } from './routes'
 import { robotsTxt, sitemapXml } from './seo'
 
 const template = `<!doctype html><html lang="es"><head><!--head--></head><body><div id="root"></div></body></html>`
@@ -16,7 +17,9 @@ describe('prerender', () => {
     expect(html).toContain(
       `<link rel="alternate" hreflang="en" href="${site.url}/en/proyectos/revealless" />`,
     )
-    expect(html).toContain(`<meta property="og:image" content="${site.url}/og/default-es.png" />`)
+    expect(html).toContain(
+      `<meta property="og:image" content="${site.url}/og/revealless-es.png" />`,
+    )
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />')
     // El contenido va renderizado, no solo las etiquetas.
     expect(html).toMatch(/<h1[^>]*>RevealLess<\/h1>/)
@@ -27,8 +30,27 @@ describe('prerender', () => {
     const html = renderPage(template, '/en/proyectos/revealless')
     expect(html).toContain('<html lang="en">')
     expect(html).toContain('<title>RevealLess · Case study · Alejandro Sánchez Cuétara</title>')
-    expect(html).toContain(`content="${site.url}/og/default-en.png"`)
+    expect(html).toContain(`content="${site.url}/og/revealless-en.png"`)
     expect(html).toContain(`<meta property="og:locale" content="en_GB" />`)
+  })
+
+  it('las páginas sin imagen propia usan la Open Graph por defecto de su idioma', () => {
+    expect(renderPage(template, '/en/privacidad')).toContain(
+      `content="${site.url}/og/default-en.png"`,
+    )
+  })
+
+  // Solo lista las rutas: Vite no carga los archivos hasta que se llama a cada import.
+  const inPublic = Object.keys(import.meta.glob('/public/**/*.{webp,jpg,png}'))
+
+  it('cada caso publicado tiene en public/ su portada (WebP y JPEG) y su Open Graph por idioma', () => {
+    for (const lang of LANGS) {
+      for (const c of publishedCases(contents[lang])) {
+        const files = [`${c.card}.webp`, `${c.card}.jpg`, c.ogImage]
+        for (const f of files) expect(inPublic, f).toContain(`/public${f}`)
+        expect(c.ogImage).toBe(`/og/${c.slug}-${lang}.png`)
+      }
+    }
   })
 
   it('el HTML prerenderizado sale con el conmutador en oscuro', () => {
