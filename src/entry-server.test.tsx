@@ -61,7 +61,7 @@ describe('prerender', () => {
     expect(robotsTxt()).toContain(`Sitemap: ${site.url}/sitemap.xml`)
   })
 
-  it('escribe cada ruta en un archivo que Cloudflare Pages sirve sin redirigir', () => {
+  it('escribe cada ruta en un archivo que Cloudflare sirve sin redirigir', () => {
     expect(outputFile('/')).toBe('index.html')
     expect(outputFile('/en/')).toBe('en/index.html')
     expect(outputFile('/proyectos/revealless')).toBe('proyectos/revealless.html')

@@ -15,7 +15,7 @@ Web personal y portfolio: portada con proyectos, trayectoria y un formulario «�
 
 ## Arrancarlo
 
-Requiere Node 22 (fijado en `.nvmrc`, que también lee Cloudflare Pages).
+Requiere Node 22 (fijado en `.nvmrc`, que también lee el build de Cloudflare).
 
 ```bash
 npm install
@@ -85,7 +85,7 @@ El español está en la raíz y el inglés en `/en/` con las mismas rutas (`/en/
 
 `npm run build` compila el cliente, luego `src/entry-server.tsx` con el build SSR de Vite, y `scripts/prerender.js` escribe en `dist/`:
 
-- un HTML por ruta e idioma, con el contenido ya renderizado y su `<head>` propio: `/proyectos/revealless` va en `proyectos/revealless.html` y `/en/` en `en/index.html`, para que Cloudflare Pages sirva cada URL canónica sin redirigirla;
+- un HTML por ruta e idioma, con el contenido ya renderizado y su `<head>` propio: `/proyectos/revealless` va en `proyectos/revealless.html` y `/en/` en `en/index.html`, para que Cloudflare sirva cada URL canónica sin redirigirla;
 - `404.html` (con `noindex`), que los hostings estáticos sirven en cualquier ruta que no exista;
 - `sitemap.xml` (con `hreflang`) y `robots.txt`.
 
@@ -93,27 +93,28 @@ En el navegador, React hidrata el HTML si es de esa misma ruta y, si no (la 404)
 
 ## Despliegue
 
-Producción: **https://alejandrosanchezcuetara.pages.dev**, en Cloudflare Pages conectado a GitHub. Cada push a `main` despliega solo; cada rama tiene su vista previa (con `noindex`).
+Producción: **https://portfolio.alejandrosanchezcuetara.workers.dev**, un Worker de Cloudflare solo con recursos estáticos (sin código), conectado a GitHub con Workers Builds. Cada push a `main` despliega solo.
 
-Configuración del proyecto en Cloudflare (Workers & Pages → Create application → Pages → Import an existing Git repository):
+`wrangler.jsonc` define el Worker: nombre `portfolio`, recursos en `./dist` y estas dos reglas:
 
-| Campo              | Valor                     |
-| ------------------ | ------------------------- |
-| Repositorio        | `ASCiiLex/portfolio`      |
-| Nombre             | `alejandrosanchezcuetara` |
-| Rama de producción | `main`                    |
-| Comando de build   | `npm run build`           |
-| Carpeta de salida  | `dist`                    |
+- `html_handling: "auto-trailing-slash"`: `ruta.html` se sirve en `/ruta` y `carpeta/index.html` en `/carpeta/`, con 200 y sin redirigir, que es como escribe el prerender cada URL canónica.
+- `not_found_handling: "404-page"`: lo que no existe devuelve `dist/404.html` con código 404. No hay fallback de SPA.
 
-Variables de entorno de producción (Settings → Variables and Secrets): `VITE_FORM_ENDPOINT_EMPLEO` y `VITE_FORM_ENDPOINT_PROYECTOS`, con los endpoints de Formspree. Se leen en el build, así que tras cambiarlas hay que volver a desplegar. La versión de Node sale de `.nvmrc`.
+Configuración en Cloudflare (Workers & Pages → el Worker `portfolio` → Settings → Build):
 
-Lo que hace falta en `dist/` y ya genera el build:
+| Campo              | Valor                 |
+| ------------------ | --------------------- |
+| Repositorio        | `ASCiiLex/portfolio`  |
+| Rama de producción | `main`                |
+| Comando de build   | `npm run build`       |
+| Comando de deploy  | `npx wrangler deploy` |
 
-- Un HTML por ruta (ver «Prerender») y `404.html` en la raíz: Cloudflare la sirve con código 404 en cualquier ruta que no exista y, al estar en la raíz, desactiva su fallback de SPA. No hace falta `_redirects`.
-- `public/_headers`: caché de un año e inmutable para `/assets/*` (llevan hash), revalidación en cada visita para el HTML y lo demás, y cabeceras de seguridad (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`).
+Variables: `VITE_FORM_ENDPOINT_EMPLEO` y `VITE_FORM_ENDPOINT_PROYECTOS`, con los endpoints de Formspree, en **Settings → Build → Variables and secrets** (las de build, no las de runtime del Worker). Se leen en el build, así que tras cambiarlas hay que volver a desplegar. La versión de Node sale de `.nvmrc`.
+
+`public/_headers` acaba en `dist/` y Cloudflare lo aplica a los recursos estáticos sin servirlo: caché de un año e inmutable para `/assets/*` (llevan hash), revalidación en cada visita para el HTML y lo demás, y cabeceras de seguridad (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`).
 
 ### Cambiar al dominio propio
 
 1. Cambia `url` en `src/content/site.ts` (sin barra final). Es la única fuente de las URL absolutas: canonical, hreflang, `og:url`, `og:image`, sitemap, robots y JSON-LD.
-2. En Cloudflare, en el proyecto: Custom domains → Set up a custom domain.
-3. Haz push a `main` y, en Formspree, añade el dominio nuevo a la restricción por dominio.
+2. En Cloudflare, en el Worker: Settings → Domains & Routes → Add → Custom domain.
+3. Haz push a `main` y, en Formspree, añade el dominio nuevo a «Restrict to Domain».

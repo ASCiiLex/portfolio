@@ -1,4 +1,4 @@
-# Cabeceras de Cloudflare Pages. Las reglas que coinciden se suman en orden.
+# Cabeceras de los recursos estáticos en Cloudflare. Las reglas que coinciden se suman en orden.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

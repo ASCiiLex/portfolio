@@ -1,0 +1,12 @@
+// Worker solo de recursos estáticos (sin código): sirve dist/, que genera `npm run build`.
+{
+  "name": "portfolio",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "./dist",
+    // ruta.html se sirve en /ruta y carpeta/index.html en /carpeta/, sin redirigir: así salen del prerender.
+    "html_handling": "auto-trailing-slash",
+    // Lo que no existe devuelve dist/404.html con código 404, sin fallback de SPA.
+    "not_found_handling": "404-page",
+  },
+}
