@@ -109,6 +109,8 @@ Configuración en Cloudflare (Workers & Pages → el Worker `portfolio` → Sett
 | Comando de build   | `npm run build`       |
 | Comando de deploy  | `npx wrangler deploy` |
 
+`npx wrangler deploy` usa la versión de wrangler fijada en `devDependencies` (necesita Node 22.19 o posterior).
+
 Variables: `VITE_FORM_ENDPOINT_EMPLEO` y `VITE_FORM_ENDPOINT_PROYECTOS`, con los endpoints de Formspree, en **Settings → Build → Variables and secrets** (las de build, no las de runtime del Worker). Se leen en el build, así que tras cambiarlas hay que volver a desplegar. La versión de Node sale de `.nvmrc`.
 
 `public/_headers` acaba en `dist/` y Cloudflare lo aplica a los recursos estáticos sin servirlo: caché de un año e inmutable para `/assets/*` (llevan hash), revalidación en cada visita para el HTML y lo demás, y cabeceras de seguridad (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`).
