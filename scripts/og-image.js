@@ -59,7 +59,7 @@ const defaultHtml = ({ before, accent, after }) => `<!doctype html>
 const browser = await chromium.launch()
 const page = await browser.newPage()
 
-// Logo recortado a su contenido; `recolor` cambia cada píxel opaco según su canal verde.
+// Logo recortado a su contenido visible; `recolor` cambia cada píxel opaco según su canal verde.
 const logo = (src, recolor) =>
   page.evaluate(
     async ({ src, recolor }) => {
@@ -76,11 +76,14 @@ const logo = (src, recolor) =>
       let [x0, y0, x1, y1] = [c.width, c.height, 0, 0]
       for (let i = 0; i < d.length; i += 4) {
         if (d[i + 3] === 0) continue
-        const p = i / 4
-        x0 = Math.min(x0, p % c.width)
-        x1 = Math.max(x1, p % c.width)
-        y0 = Math.min(y0, Math.floor(p / c.width))
-        y1 = Math.max(y1, Math.floor(p / c.width))
+        // El recorte ignora el halo casi transparente del borde: si no, descentra el logo en la caja.
+        if (d[i + 3] >= 32) {
+          const p = i / 4
+          x0 = Math.min(x0, p % c.width)
+          x1 = Math.max(x1, p % c.width)
+          y0 = Math.min(y0, Math.floor(p / c.width))
+          y1 = Math.max(y1, Math.floor(p / c.width))
+        }
         if (recolor) {
           // Interpola entre los dos colores de destino: el verde separa el marino (≈40) del azul claro (≈160).
           const t = Math.min(1, Math.max(0, (d[i + 1] - recolor.g0) / (recolor.g1 - recolor.g0)))
@@ -99,15 +102,13 @@ const logo = (src, recolor) =>
   )
 
 // RevealLess sobre su marino, con los colores de su propia versión oscura (brand-src/RevealLess.PNG):
-// «Reveal» y el eslogan en crema y «Less» en azul claro, a partir de los logos grandes (2172 px).
-const reveallessColors = { g0: 40, g1: 160, from: [0xf4, 0xee, 0xe5], to: [0x6e, 0xc0, 0xf4] }
-const reveallessLogo = async (file) =>
-  logo(await dataUrl(join(brand, file), 'image/png'), reveallessColors)
-// La tarjeta lleva el logo con eslogan; el Open Graph, de momento, el que no lo lleva.
-const revealless = {
-  card: await reveallessLogo('Logo_sf.png'),
-  og: await reveallessLogo('Logo_sf_ss.png'),
-}
+// «Reveal» y el eslogan en crema y «Less» en azul claro, a partir del logo grande con eslogan (2172 px).
+const revealless = await logo(await dataUrl(join(brand, 'Logo_sf.png'), 'image/png'), {
+  g0: 40,
+  g1: 160,
+  from: [0xf4, 0xee, 0xe5],
+  to: [0x6e, 0xc0, 0xf4],
+})
 // Madrid Hand en blanco, a partir de su versión azul más grande (614 px; la blanca solo tiene 348 px).
 const madridHand = await logo(await dataUrl(join(brand, 'IMAGOTIPO VERTICAL.png'), 'image/png'), {
   g0: 0,
@@ -116,43 +117,58 @@ const madridHand = await logo(await dataUrl(join(brand, 'IMAGOTIPO VERTICAL.png'
   to: [0xff, 0xff, 0xff],
 })
 
-// Cada portada: fondo, contenido centrado y color del pie del Open Graph.
+// Cada portada: fondo, color del pie del Open Graph, contenido a su tamaño natural (logo recortado
+// o texto a 100 px) y tamaño en la tarjeta y en el Open Graph (ancho en px del logo, o cuerpo del texto).
+// `anchor` es la altura del contenido que va en la línea común: en los logos, el centro de una franja de
+// filas (`band`: 0 la de arriba, 1 la segunda…) o del hueco entre dos franjas (`gap`: 0, entre la 0 y la 1);
+// en el texto, el centro del nombre.
 const COVERS = {
   revealless: {
     bg: '#111A2C',
     foot: '#A9B4C8',
-    body: (og) =>
-      `<img src="${og ? revealless.og : revealless.card}" style="width: ${og ? 560 : 500}px">`,
+    content: `<img src="${revealless}">`,
+    anchor: { band: 0 },
+    size: { card: 500, og: 560 },
   },
+  // Franjas: isotipo, «Madrid Hand» y «SURGERY CENTER». La línea cruza entre el isotipo y el nombre,
+  // que cae casi en el centro del logo: así no queda descolgado hacia arriba.
   'madrid-hand': {
     bg: '#0E1D54',
     foot: '#AEB8DA',
-    body: (og) => `<img src="${madridHand}" style="width: ${og ? 500 : 440}px">`,
+    content: `<img src="${madridHand}">`,
+    anchor: { gap: 0 },
+    size: { card: 470, og: 535 },
   },
   // Sin logo: portada tipográfica con el verde de las tarjetas del prototipo.
   'sistema-inventario': {
     bg: '#15291F',
     foot: '#9FDCBC',
-    body: (og) => `<div class="type" style="font-size: ${og ? 96 : 82}px">
-      Sistema<span>Inventario</span>
-      <small style="font-size: ${og ? 26 : 22}px">Django · Python · SQL</small>
-    </div>`,
+    content: `<div class="type"><div class="name">Sistema<span>Inventario</span></div><small>Django · Python · SQL</small></div>`,
+    size: { card: 82, og: 96 },
   },
 }
 
-const coverHtml = ({ bg, foot, body }, { w, h, og, label }) => `<!doctype html>
+const coverHtml = (
+  { bg, foot, content },
+  { w, h, og, label, zoom = 1, top = 0, left = 0 },
+) => `<!doctype html>
 <html><head><style>${fonts}
-  body { width: ${w}px; height: ${h}px; background: ${bg}; display: grid; place-items: center;
-    position: relative; font-family: Display; }
+  body { width: ${w}px; height: ${h}px; background: ${bg}; position: relative; font-family: Display; }
   img { display: block; }
-  .type { color: #ECEEF1; font-weight: 600; line-height: 1; letter-spacing: -0.035em; text-align: center; }
+  #wrap { position: absolute; top: ${top}px; left: ${left}px; }
+  #c { zoom: ${zoom}; width: max-content; }
+  .type { font-size: 100px; color: #ECEEF1; font-weight: 600; line-height: 1; letter-spacing: -0.035em;
+    text-align: center; white-space: nowrap; }
+  /* text-box recorta el interlineado: cada línea va de la altura de las mayúsculas a la línea base. */
+  .type .name, .type small { text-box: trim-both cap alphabetic; }
+  .type .name { margin-bottom: 0.55em; }
   .type span { color: #9FDCBC; }
-  .type small { display: block; margin-top: 28px; font-family: Mono; font-weight: 400;
+  .type small { display: block; font-family: Mono; font-size: 0.27em; font-weight: 400;
     letter-spacing: 0; color: #9FDCBC; }
   .foot { position: absolute; left: 64px; right: 64px; bottom: 48px; display: flex;
     justify-content: space-between; font-family: Mono; font-size: 22px; color: ${foot}; }
 </style></head><body>
-  <div style="${og ? 'margin-bottom: 56px' : ''}">${body(og)}</div>
+  <div id="wrap"><div id="c">${content}</div></div>
   ${og ? `<div class="foot"><span>alejandro.sánchez.cuétara</span><span>${label}</span></div>` : ''}
 </body></html>`
 
@@ -184,18 +200,80 @@ for (const [lang, text] of Object.entries(LANGS)) {
   await shoot(defaultHtml(text), 1200, 630, { path: join(out, `default-${lang}.png`) })
 }
 
+// Tamaño natural de cada contenido y altura de su ancla, medidos con zoom 1. En el texto, el nombre va de
+// la altura de las mayúsculas a la línea base; en los logos, las franjas salen de las filas con píxeles visibles.
+const natural = {}
+for (const [slug, cover] of Object.entries(COVERS)) {
+  await shoot(coverHtml(cover, { w: 800, h: 500 }), 800, 500, { type: 'png' })
+  const m = await page.evaluate(async () => {
+    const c = document.querySelector('#c')
+    const r = c.getBoundingClientRect()
+    const name = c.querySelector('.name')
+    if (name) {
+      const n = name.getBoundingClientRect()
+      return { w: r.width, h: r.height, anchor: (n.top + n.bottom) / 2 - r.top }
+    }
+    const img = c.querySelector('img')
+    const cv = document.createElement('canvas')
+    cv.width = img.naturalWidth
+    cv.height = img.naturalHeight
+    const ctx = cv.getContext('2d')
+    ctx.drawImage(img, 0, 0)
+    const d = ctx.getImageData(0, 0, cv.width, cv.height).data
+    const bands = []
+    for (let y = 0; y < cv.height; y++) {
+      let ink = false
+      for (let x = 0; x < cv.width && !ink; x++) ink = d[(y * cv.width + x) * 4 + 3] >= 32
+      if (!ink) continue
+      const last = bands.at(-1)
+      // Huecos de menos de 6 px (el punto de una i, un trazo suelto) no separan franjas.
+      if (last && y - last[1] <= 6) last[1] = y + 1
+      else bands.push([y, y + 1])
+    }
+    return { w: r.width, h: r.height, bands }
+  })
+  const { band, gap } = cover.anchor ?? {}
+  if (band !== undefined) m.anchor = (m.bands[band][0] + m.bands[band][1]) / 2
+  if (gap !== undefined) m.anchor = (m.bands[gap][1] + m.bands[gap + 1][0]) / 2
+  natural[slug] = m
+}
+
+// Colocación en una portada de w×h: cada contenido a su tamaño, centrado en horizontal y con su ancla
+// en la línea común `cy`, el centro vertical (en el Open Graph, el de la zona por encima del pie).
+const layout = (w, cy, key) =>
+  Object.fromEntries(
+    Object.entries(COVERS).map(([slug, c]) => {
+      const n = natural[slug]
+      const zoom = c.content.startsWith('<img') ? c.size[key] / n.w : c.size[key] / 100
+      return [
+        slug,
+        { zoom, top: Math.round(cy - n.anchor * zoom), left: Math.round((w - n.w * zoom) / 2) },
+      ]
+    }),
+  )
+const cardLayout = layout(800, 250, 'card')
+// En el Open Graph, el centro útil queda por encima del pie.
+const ogLayout = layout(1200, (630 - 56) / 2, 'og')
+
 for (const [slug, cover] of Object.entries(COVERS)) {
   const dir = join(root, 'public', 'img', 'proyectos', slug)
   await mkdir(dir, { recursive: true })
   // 800×500: el doble del ancho máximo de una tarjeta, para pantallas de alta densidad.
-  const card = coverHtml(cover, { w: 800, h: 500, og: false })
+  const card = coverHtml(cover, { w: 800, h: 500, ...cardLayout[slug] })
   const png = await shoot(card, 800, 500, { type: 'png' })
   await writeFile(join(dir, 'portada.webp'), Buffer.from(await toWebp(png, 0.9), 'base64'))
   await shoot(card, 800, 500, { path: join(dir, 'portada.jpg'), type: 'jpeg', quality: 88 })
   for (const [lang, { label }] of Object.entries(LANGS)) {
-    const og = coverHtml(cover, { w: 1200, h: 630, og: true, label })
+    const og = coverHtml(cover, { w: 1200, h: 630, og: true, label, ...ogLayout[slug] })
     await shoot(og, 1200, 630, { path: join(out, `${slug}-${lang}.png`) })
   }
+  const { w, h, anchor, bands } = natural[slug]
+  const { zoom, top: y } = cardLayout[slug]
+  const mid = y + anchor * zoom
+  console.log(
+    `${slug}: ${Math.round(w * zoom)}×${Math.round(h * zoom)}, de y=${y} a ${Math.round(y + h * zoom)}, ` +
+      `ancla en y=${mid.toFixed(1)}${bands ? `, franjas ${JSON.stringify(bands)}` : ''}`,
+  )
 }
 
 await browser.close()

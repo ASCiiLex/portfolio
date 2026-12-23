@@ -64,7 +64,7 @@ Archivos que hay que aportar en `public/`:
 - `public/img/proyectos/<slug>/portada.webp` y `.jpg` (800×500, 16:10): la portada de marca de cada tarjeta, al estilo de las tarjetas «Destacado» de LinkedIn;
 - `public/og/<slug>-{es,en}.png`: la misma portada a 1200×630, con un pie «Caso de estudio» o «Case study».
 
-Las portadas son: RevealLess, con su logo sobre su marino y los colores de su versión oscura; Madrid Hand, con su logo recoloreado en blanco (desde la versión azul más grande) sobre su marino `#0E1D54`; y SistemaInventario, tipográfica, con el verde del prototipo. Los logos originales van en `brand-src/`, que está en `.gitignore`, así que no se sube ni entra en el build. Para regenerar las portadas hace falta tenerla en local; las imágenes generadas sí se suben.
+Las tres portadas comparten una línea a media altura: los nombres de RevealLess y SistemaInventario (el centro de la franja que va de las mayúsculas a la línea base) van sobre ella, con su eslogan o subtítulo debajo, y en Madrid Hand la línea pasa entre el isotipo y el nombre, de modo que el logo queda centrado. Son: RevealLess, con su logo con eslogan sobre su marino y los colores de su versión oscura; Madrid Hand, con su logo recoloreado en blanco (desde la versión azul más grande) sobre su marino `#0E1D54`; y SistemaInventario, tipográfica, con el verde del prototipo. Los logos originales van en `brand-src/`, que está en `.gitignore`, así que no se sube ni entra en el build. Para regenerar las portadas hace falta tenerla en local; las imágenes generadas sí se suben.
 
 ## Formulario «¿Qué necesitas?»
 
