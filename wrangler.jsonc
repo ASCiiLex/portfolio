@@ -4,8 +4,15 @@
   "name": "portfolio",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-23",
-  // Sin `routes` a propósito: los dominios (alejandrosanchezcuetara.es y www) se gestionan en el panel.
-  // Con `routes`, workers_dev pasaría a false y la redirección desde workers.dev dejaría de llegar.
+  // Los dominios viven aquí y no en el panel: cada despliegue los crea con su DNS y su certificado.
+  // Exigen la zona activa en Cloudflare y ningún CNAME previo en esos nombres.
+  "routes": [
+    { "pattern": "alejandrosanchezcuetara.es", "custom_domain": true },
+    { "pattern": "www.alejandrosanchezcuetara.es", "custom_domain": true },
+  ],
+  // Con `routes`, workers.dev se apaga si no se pide explícitamente, y los enlaces de los CV
+  // dejarían de llegar al Worker que los redirige.
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

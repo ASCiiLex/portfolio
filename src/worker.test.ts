@@ -55,7 +55,7 @@ describe('worker', () => {
     expect(await res.text()).toBe('asset')
   })
 
-  it('la configuración pasa todo por el Worker y mantiene workers.dev activo', () => {
+  it('la configuración declara los dominios, pasa todo por el Worker y mantiene workers.dev activo', () => {
     // JSONC: fuera los comentarios de línea completa y las comas finales.
     const text = wrangler.replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1')
     const config = JSON.parse(text)
@@ -66,9 +66,12 @@ describe('worker', () => {
       html_handling: 'auto-trailing-slash',
       not_found_handling: '404-page',
     })
-    // Con `routes`, workers_dev pasaría a false y la redirección desde workers.dev dejaría de llegar.
-    expect(config.routes).toBeUndefined()
-    expect(config.route).toBeUndefined()
-    expect(config.workers_dev).not.toBe(false)
+    // El dominio canónico y www, como Custom Domains del propio Worker.
+    expect(config.routes).toEqual([
+      { pattern: new URL(site.url).hostname, custom_domain: true },
+      { pattern: `www.${new URL(site.url).hostname}`, custom_domain: true },
+    ])
+    // Con `routes`, workers.dev se apagaría sin esto y la redirección desde los CV dejaría de llegar.
+    expect(config.workers_dev).toBe(true)
   })
 })

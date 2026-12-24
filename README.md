@@ -133,6 +133,6 @@ Variables: `VITE_FORM_ENDPOINT_EMPLEO` y `VITE_FORM_ENDPOINT_PROYECTOS`, con los
 
 - `url` en `src/content/site.ts` (sin barra final) es la única fuente de las URL absolutas: canonical, hreflang, `og:url`, `og:image`, sitemap, robots y JSON-LD. `src/worker.ts` toma de ahí el dominio canónico.
 - La zona `alejandrosanchezcuetara.es` está en Cloudflare (plan Free), con los nameservers de Cloudflare puestos en Hostinger, donde se compró el dominio.
-- Los dos dominios del Worker, `alejandrosanchezcuetara.es` y `www.alejandrosanchezcuetara.es`, son Custom Domains añadidos en el panel (Worker → Settings → Domains & Routes), que crea sus DNS y certificados. `wrangler.jsonc` no lleva `routes` a propósito: con ellas, `workers_dev` pasaría a `false` y la redirección desde workers.dev dejaría de llegar.
+- Los dos dominios del Worker, `alejandrosanchezcuetara.es` y `www.alejandrosanchezcuetara.es`, se declaran en `wrangler.jsonc` como `routes` con `custom_domain: true`: el código es la fuente de verdad y cada despliegue los crea con su DNS y su certificado, sin tocar el panel. Necesitan la zona activa y que no haya ya un CNAME en esos nombres; si no, el despliegue falla y sigue publicada la versión anterior. `workers_dev: true` va explícito porque, con `routes`, Cloudflare apaga workers.dev y la redirección desde los CV dejaría de llegar.
 - Formspree solo acepta envíos desde el dominio de «Restrict to Domain».
-- Para cambiar de dominio: `url` en `site.ts`, el host de `www` y de workers.dev en `src/worker.ts` si cambian, los Custom Domains del panel y Formspree.
+- Para cambiar de dominio: `url` en `site.ts`, `routes` en `wrangler.jsonc`, el host de workers.dev en `src/worker.ts` si cambia y Formspree.
