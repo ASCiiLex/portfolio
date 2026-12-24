@@ -1368,7 +1368,8 @@ img.shot--image {
   border-radius: 14px;
   padding: 24px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  /* Como mucho tres columnas, y la del coste se reserva aunque falte: todas las tarjetas alinean. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(240px, (100% - 56px) / 3)), 1fr));
   gap: 20px 28px;
 }
 .decision p {

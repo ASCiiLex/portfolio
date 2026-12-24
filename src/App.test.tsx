@@ -3,8 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { en } from './content/en'
+import { es } from './content/es'
 import { site } from './content/site'
-import { basePath, langOf, localize } from './routes'
+import { filled } from './pending'
+import { basePath, langOf, localize, pagePaths } from './routes'
 
 function renderAt(path: string) {
   return render(
@@ -391,12 +394,12 @@ describe('galería de capturas', () => {
     expect(screen.getByRole('heading', { name: /Problema/ })).toHaveTextContent('01Problema')
   })
 
-  it('un caso sin capturas reales muestra sus marcadores en la misma galería', () => {
+  it('un caso sin capturas reales no tiene galería, solo su cabecera de marca', () => {
     const { container } = renderAt('/proyectos/sistema-inventario')
-    expect(gallery(container).querySelector('.gallery__view')).toBeNull()
-    expect(gallery(container).querySelector('.gallery__stage > .shot')).toHaveAttribute(
-      'role',
-      'img',
+    expect(container.querySelector('.gallery')).toBeNull()
+    expect(container.querySelector('.shot:not(.shot--image)')).toBeNull()
+    expect(container.querySelector('.case__cover img')?.getAttribute('src')).toMatch(
+      /sistema-inventario\/cabecera-1600\.jpg$/,
     )
     expect(container.querySelector('.video')).toBeNull()
   })
@@ -557,5 +560,68 @@ describe('nombre y SEO', () => {
   it('solo la portada lleva JSON-LD', () => {
     renderAt('/proyectos/revealless')
     expect(document.querySelector('script[type="application/ld+json"]')).toBeNull()
+  })
+})
+
+describe('datos pendientes', () => {
+  const PENDING = /\[(pendiente|pending)/i
+
+  it('quita las marcas «pendiente» y deja el resto del texto', () => {
+    expect(filled('Desplegado. [pendiente: cifras]')).toBe('Desplegado.')
+    expect(filled('[pending]')).toBe('')
+    expect(filled(undefined)).toBe('')
+    expect(filled('Sin marcas')).toBe('Sin marcas')
+  })
+
+  it('ninguna página publicada, en ES ni en EN, muestra un hueco «pendiente»', () => {
+    for (const lang of ['es', 'en'] as const) {
+      for (const path of pagePaths()) {
+        const url = localize(path, lang)
+        const { container, unmount } = renderAt(url)
+        expect(container.textContent, url).not.toMatch(PENDING)
+        unmount()
+      }
+    }
+  })
+
+  it('sin capturas reales no hay sección de capturas, y sin contenido tampoco «Qué haría después»; el resto se renumera', () => {
+    renderAt('/proyectos/sistema-inventario')
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings).toEqual([
+      '01Problema',
+      '02Contexto y restricciones',
+      '03Decisiones y trade-offs',
+      '04Resultado',
+    ])
+    expect(screen.getByText(/^Desplegado; en marcha/)).toHaveTextContent(/producción\.$/)
+  })
+
+  it('las secciones alternan el fondo aunque falte alguna', () => {
+    const { container } = renderAt('/proyectos/sistema-inventario')
+    const alt = [...container.querySelectorAll('section.section')].map((s) =>
+      s.classList.contains('section--alt'),
+    )
+    expect(alt).toEqual([true, false, true])
+  })
+
+  it('con capturas reales la galería se mantiene', () => {
+    renderAt('/proyectos/madrid-hand')
+    expect(screen.getByRole('heading', { level: 2, name: '04Capturas' })).toBeInTheDocument()
+  })
+
+  it('a una decisión sin coste solo le falta esa línea', () => {
+    const { container } = renderAt('/proyectos/sistema-inventario')
+    const decisions = [...container.querySelectorAll('.decision')]
+    expect(decisions).toHaveLength(3)
+    expect(decisions.map((d) => d.textContent?.includes('Qué sacrifiqué'))).toEqual([true, false, true])
+  })
+
+  it('los datos pendientes siguen en el contenido para reaparecer al rellenarlos', () => {
+    for (const t of [es, en]) {
+      const si = t.cases.find((c) => c.slug === 'sistema-inventario')
+      expect(si?.shots).toHaveLength(3)
+      expect(si?.next).toMatch(PENDING)
+      expect(si?.decisions[1]?.cost).toMatch(PENDING)
+    }
   })
 })

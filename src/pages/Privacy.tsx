@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useLang } from '../i18n'
+import { filled } from '../pending'
 
 export function Privacy() {
   const { t, to } = useLang()
@@ -7,7 +8,7 @@ export function Privacy() {
   return (
     <section className="container page">
       <h1 className="page__title">{t.privacy.title}</h1>
-      {t.privacy.body.map((text) => (
+      {t.privacy.body.map(filled).filter(Boolean).map((text) => (
         <p key={text} className="prose">
           {text}
         </p>
