@@ -1,9 +1,17 @@
-// Worker solo de recursos estáticos (sin código): sirve dist/, que genera `npm run build`.
+// Worker con recursos estáticos (dist/, de `npm run build`) y un script mínimo delante (src/worker.ts)
+// que redirige al dominio canónico lo que llega por workers.dev, www o http.
 {
   "name": "portfolio",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-23",
+  // Sin `routes` a propósito: los dominios (alejandrosanchezcuetara.es y www) se gestionan en el panel.
+  // Con `routes`, workers_dev pasaría a false y la redirección desde workers.dev dejaría de llegar.
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Todo pasa por el Worker: si no, las rutas que existen como archivo se servirían en workers.dev
+    // sin redirigir. El Worker delega en env.ASSETS, que aplica las dos reglas de abajo.
+    "run_worker_first": true,
     // ruta.html se sirve en /ruta y carpeta/index.html en /carpeta/, sin redirigir: así salen del prerender.
     "html_handling": "auto-trailing-slash",
     // Lo que no existe devuelve dist/404.html con código 404, sin fallback de SPA.

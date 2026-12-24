@@ -35,3 +35,4 @@ brand-src
 dist-server
 review
 *:Zone.Identifier
+.wrangler/

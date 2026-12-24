@@ -8,7 +8,7 @@ export const site = {
   photo: '/img/foto.jpg',
   // Única fuente de las URL absolutas: canonical, hreflang, og:url, og:image, sitemap, robots y JSON-LD.
   // Sin barra final. Para el dominio propio basta con cambiarla y volver a desplegar.
-  url: 'https://portfolio.alejandrosanchezcuetara.workers.dev',
+  url: 'https://alejandrosanchezcuetara.es',
   alumniOf: ['Conquer Blocks', 'ICEMD', 'ESIC', 'URJC'],
   knowsAbout: ['Django', 'React', 'TypeScript', 'PostgreSQL'],
 } as const

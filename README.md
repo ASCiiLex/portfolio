@@ -105,9 +105,11 @@ En el navegador, React hidrata el HTML si es de esa misma ruta y, si no (la 404)
 
 ## Despliegue
 
-Producción: **https://portfolio.alejandrosanchezcuetara.workers.dev**, un Worker de Cloudflare solo con recursos estáticos (sin código), conectado a GitHub con Workers Builds. Cada push a `main` despliega solo.
+Producción: **https://alejandrosanchezcuetara.es**, un Worker de Cloudflare con recursos estáticos y un script mínimo delante (`src/worker.ts`), conectado a GitHub con Workers Builds. Cada push a `main` despliega solo.
 
-`wrangler.jsonc` define el Worker: nombre `portfolio`, recursos en `./dist` y estas dos reglas:
+`wrangler.jsonc` define el Worker: nombre `portfolio`, script `src/worker.ts`, recursos en `./dist` con el binding `ASSETS` y estas reglas:
+
+- `run_worker_first: true`: todas las peticiones pasan por el script, también las de rutas que existen como archivo. Responde 301 al dominio canónico, con la misma ruta y query, a lo que llega por `portfolio.alejandrosanchezcuetara.workers.dev` (los CV ya enviados enlazan ahí), por `www.alejandrosanchezcuetara.es` o por `http://alejandrosanchezcuetara.es`. Lo demás, incluidas las vistas previas de Cloudflare (`<x>-portfolio.<subdominio>.workers.dev`, que llevan `noindex`) y `wrangler dev`, lo delega en `env.ASSETS`, que aplica las dos reglas siguientes y `_headers`.
 
 - `html_handling: "auto-trailing-slash"`: `ruta.html` se sirve en `/ruta` y `carpeta/index.html` en `/carpeta/`, con 200 y sin redirigir, que es como escribe el prerender cada URL canónica.
 - `not_found_handling: "404-page"`: lo que no existe devuelve `dist/404.html` con código 404. No hay fallback de SPA.
@@ -127,8 +129,10 @@ Variables: `VITE_FORM_ENDPOINT_EMPLEO` y `VITE_FORM_ENDPOINT_PROYECTOS`, con los
 
 `public/_headers` acaba en `dist/` y Cloudflare lo aplica a los recursos estáticos sin servirlo: caché de un año e inmutable para `/assets/*` (llevan hash), revalidación en cada visita para el HTML y lo demás, y cabeceras de seguridad (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`).
 
-### Cambiar al dominio propio
+### Dominio
 
-1. Cambia `url` en `src/content/site.ts` (sin barra final). Es la única fuente de las URL absolutas: canonical, hreflang, `og:url`, `og:image`, sitemap, robots y JSON-LD.
-2. En Cloudflare, en el Worker: Settings → Domains & Routes → Add → Custom domain.
-3. Haz push a `main` y, en Formspree, añade el dominio nuevo a «Restrict to Domain».
+- `url` en `src/content/site.ts` (sin barra final) es la única fuente de las URL absolutas: canonical, hreflang, `og:url`, `og:image`, sitemap, robots y JSON-LD. `src/worker.ts` toma de ahí el dominio canónico.
+- La zona `alejandrosanchezcuetara.es` está en Cloudflare (plan Free), con los nameservers de Cloudflare puestos en Hostinger, donde se compró el dominio.
+- Los dos dominios del Worker, `alejandrosanchezcuetara.es` y `www.alejandrosanchezcuetara.es`, son Custom Domains añadidos en el panel (Worker → Settings → Domains & Routes), que crea sus DNS y certificados. `wrangler.jsonc` no lleva `routes` a propósito: con ellas, `workers_dev` pasaría a `false` y la redirección desde workers.dev dejaría de llegar.
+- Formspree solo acepta envíos desde el dominio de «Restrict to Domain».
+- Para cambiar de dominio: `url` en `site.ts`, el host de `www` y de workers.dev en `src/worker.ts` si cambian, los Custom Domains del panel y Formspree.
