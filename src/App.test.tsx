@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
@@ -146,65 +146,23 @@ describe('rutas', () => {
   )
 })
 
-describe('caso de RevealLess: capturas y vídeo', () => {
-  it('las capturas van en WebP con JPEG de respaldo, en varios anchos y sin recortar', () => {
-    const { container } = renderAt('/proyectos/revealless')
-    const pictures = container.querySelectorAll('.shot-zoom picture')
-    // La principal y las cuatro de la sección.
-    expect(pictures).toHaveLength(5)
-    const [first] = pictures
-    expect(first?.querySelector('source')).toHaveAttribute('type', 'image/webp')
-    expect(first?.querySelector('source')?.getAttribute('srcset')).toBe(
-      '/img/proyectos/revealless/feed-silenciado-640.webp 640w, /img/proyectos/revealless/feed-silenciado-1280.webp 1280w, /img/proyectos/revealless/feed-silenciado-1910.webp 1910w',
-    )
-    const img = first?.querySelector('img')
-    expect(img).toHaveAttribute('src', '/img/proyectos/revealless/feed-silenciado-1910.jpg')
-    expect(img).toHaveAttribute('width', '1910')
-    expect(img).toHaveAttribute('height', '987')
-    // La principal es la única que no espera al scroll.
-    expect(img).toHaveAttribute('loading', 'eager')
-    expect(pictures[1]?.querySelector('img')).toHaveAttribute('loading', 'lazy')
-    expect(
-      screen.getByText(
-        'La misma publicación vista por tres usuarios: quien aún no ha llegado a esa parte no la ve.',
-      ),
-    ).toBeInTheDocument()
-  })
-
-  it('al pulsar una captura se amplía en un diálogo con su pie, y se cierra', async () => {
-    const user = userEvent.setup()
-    renderAt('/proyectos/revealless')
-    const caption =
-      'Continuidades enlazadas: un post que compara el manga y el anime de One Piece, con su saga y su arco.'
-    // La imagen grande no se pide hasta abrir.
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await user.click(
-      screen.getByRole('button', {
-        name: /^Ampliar imagen: Feed de RevealLess con posts de One Piece/,
-      }),
-    )
-    const dialog = screen.getByRole('dialog', { name: caption })
-    expect(within(dialog).getByText(caption)).toBeInTheDocument()
-    expect(within(dialog).getByRole('img')).toHaveAttribute(
-      'src',
-      '/img/proyectos/revealless/continuidades-1896.jpg',
-    )
-    await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  })
-
-  it('el vídeo no carga nada de YouTube hasta pulsar play', async () => {
+describe('caso de RevealLess: vídeo principal', () => {
+  it('el vídeo ocupa la cabecera, sin captura principal, y no carga nada de YouTube hasta pulsar', async () => {
     const user = userEvent.setup()
     const { container } = renderAt('/proyectos/revealless')
-    const section = screen.getByRole('heading', { name: /Vídeo de presentación/ })
-    expect(section).toHaveTextContent('01Vídeo de presentación')
-    // El vídeo desplaza la numeración del resto.
-    expect(screen.getByRole('heading', { name: /Problema/ })).toHaveTextContent('02Problema')
+    const cover = container.querySelector('.case__cover') as HTMLElement
+    expect(cover.querySelector('.video')).not.toBeNull()
+    expect(cover.querySelector('.shot')).toBeNull()
+    // La portada del vídeo es el elemento principal: se pide con prioridad.
+    const poster = cover.querySelector('.video img')
+    expect(poster).toHaveAttribute('loading', 'eager')
+    expect(poster).toHaveAttribute('fetchpriority', 'high')
+    // Sin sección de vídeo: la numeración vuelve a empezar en «Problema».
+    expect(screen.queryByRole('heading', { name: /Vídeo de presentación/ })).toBeNull()
+    expect(screen.getByRole('heading', { name: /Problema/ })).toHaveTextContent('01Problema')
+    expect(screen.getByRole('heading', { name: /Capturas/ })).toHaveTextContent('04Capturas')
     expect(container.querySelector('iframe')).toBeNull()
     expect(container.innerHTML).not.toMatch(/youtube(-nocookie)?\.com\/embed|ytimg|googlevideo/)
-    expect(container.querySelector('.video picture source')?.getAttribute('srcset')).toContain(
-      '/img/proyectos/revealless/video-portada-1280.webp',
-    )
 
     await user.click(
       screen.getByRole('button', { name: 'Reproducir: Vídeo de presentación de RevealLess' }),
@@ -217,20 +175,170 @@ describe('caso de RevealLess: capturas y vídeo', () => {
     expect(frame).toHaveFocus()
   })
 
-  it('en inglés, con su título y sus pies traducidos', () => {
+  it('en inglés, con su título traducido', () => {
     renderAt('/en/proyectos/revealless')
     expect(
       screen.getByRole('button', { name: 'Play: RevealLess presentation video' }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('galería de capturas', () => {
+  const captions = [
+    'Al avanzar en la obra cambian hasta las fichas de personaje: Frodo pasa de «Portador del Anillo» a «Partió a los Puertos Grises».',
+    'Publicar con frontera de spoiler: la IA la sugiere y, en un crossover, solo lo ve quien ha llegado en las dos obras.',
+    'Continuidades enlazadas: un post que compara el manga y el anime de One Piece, con su saga y su arco.',
+    'Las recompensas de los personajes de One Piece cambian según el episodio en el que vas.',
+    'La misma publicación vista por tres usuarios: quien aún no ha llegado a esa parte no la ve.',
+  ]
+  const gallery = (container: HTMLElement) => container.querySelector('.gallery') as HTMLElement
+  const caption = (container: HTMLElement) =>
+    gallery(container).querySelector('.gallery__caption')?.textContent
+  const counter = (container: HTMLElement) =>
+    gallery(container).querySelector('.gallery__count')?.textContent
+  const current = () =>
+    screen
+      .getAllByRole('button', { name: /^Ver imagen/ })
+      .findIndex((b) => b.getAttribute('aria-current') === 'true')
+
+  it('muestra solo la imagen activa, en WebP con JPEG de respaldo, y las miniaturas en diferido', () => {
+    const { container } = renderAt('/proyectos/revealless')
+    const view = gallery(container).querySelector('.gallery__view') as HTMLElement
+    expect(view.querySelectorAll('img')).toHaveLength(1)
+    expect(view.querySelector('source')).toHaveAttribute('type', 'image/webp')
+    expect(view.querySelector('source')?.getAttribute('srcset')).toBe(
+      '/img/proyectos/revealless/fichas-personaje-320.webp 320w, /img/proyectos/revealless/fichas-personaje-640.webp 640w, /img/proyectos/revealless/fichas-personaje-1280.webp 1280w, /img/proyectos/revealless/fichas-personaje-1871.webp 1871w',
+    )
+    const img = view.querySelector('img')
+    expect(img).toHaveAttribute('src', '/img/proyectos/revealless/fichas-personaje-1871.jpg')
+    expect(img).toHaveAttribute('loading', 'eager')
+    expect(img).toHaveAttribute('fetchpriority', 'high')
+    const thumbs = gallery(container).querySelectorAll('.gallery__thumb img')
+    expect(thumbs).toHaveLength(5)
+    for (const t of thumbs) expect(t).toHaveAttribute('loading', 'lazy')
+    expect(caption(container)).toBe(captions[0])
+    expect(counter(container)).toBe('1 / 5')
+    expect(current()).toBe(0)
+  })
+
+  it('las flechas recorren las capturas en orden, con vuelta, y anuncian el cambio', async () => {
+    const user = userEvent.setup()
+    const { container } = renderAt('/proyectos/revealless')
+    const live = gallery(container).querySelector('[aria-live="polite"]') as HTMLElement
+    // Nada que anunciar al cargar la página.
+    expect(live).toBeEmptyDOMElement()
+    for (let i = 1; i < 5; i++) {
+      await user.click(screen.getByRole('button', { name: 'Imagen siguiente' }))
+      expect(caption(container)).toBe(captions[i])
+      expect(counter(container)).toBe(`${i + 1} / 5`)
+      expect(current()).toBe(i)
+    }
+    expect(live).toHaveTextContent(`5 / 5: ${captions[4]}`)
+    // La última imagen siguiente vuelve a la primera, y al revés.
+    await user.click(screen.getByRole('button', { name: 'Imagen siguiente' }))
+    expect(counter(container)).toBe('1 / 5')
+    await user.click(screen.getByRole('button', { name: 'Imagen anterior' }))
+    expect(counter(container)).toBe('5 / 5')
+    // La nueva imagen activa no se pide con prioridad.
+    expect(gallery(container).querySelector('.gallery__view img')).toHaveAttribute(
+      'loading',
+      'lazy',
+    )
+  })
+
+  it('las miniaturas son botones que eligen la imagen y marcan la activa', async () => {
+    const user = userEvent.setup()
+    const { container } = renderAt('/proyectos/revealless')
+    await user.click(screen.getByRole('button', { name: `Ver imagen 3: ${captions[2]}` }))
+    expect(caption(container)).toBe(captions[2])
+    expect(current()).toBe(2)
     expect(
-      screen.getByText('One Piece character bounties change depending on the episode you are on.'),
+      screen
+        .getAllByRole('button', { name: /^Ver imagen/ })
+        .filter((b) => b.hasAttribute('aria-current')),
+    ).toHaveLength(1)
+  })
+
+  it('con el teclado, ← y → cambian de imagen y el foco sigue a la miniatura activa', async () => {
+    const user = userEvent.setup()
+    const { container } = renderAt('/proyectos/revealless')
+    await user.click(screen.getByRole('button', { name: /^Ver imagen 2/ }))
+    await user.keyboard('{ArrowRight}')
+    expect(counter(container)).toBe('3 / 5')
+    expect(screen.getByRole('button', { name: /^Ver imagen 3/ })).toHaveFocus()
+    await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}')
+    expect(counter(container)).toBe('5 / 5')
+  })
+
+  it('deslizar en horizontal cambia de imagen; un toque corto, no', () => {
+    const { container } = renderAt('/proyectos/revealless')
+    const stage = gallery(container).querySelector('.gallery__stage') as HTMLElement
+    const swipe = (from: number, to: number) => {
+      fireEvent.touchStart(stage, { touches: [{ clientX: from }] })
+      fireEvent.touchEnd(stage, { changedTouches: [{ clientX: to }] })
+    }
+    swipe(300, 100)
+    expect(counter(container)).toBe('2 / 5')
+    swipe(100, 300)
+    expect(counter(container)).toBe('1 / 5')
+    swipe(200, 180)
+    expect(counter(container)).toBe('1 / 5')
+  })
+
+  it('pulsar el visor abre la ampliación de la imagen activa, que también cambia con →, y se cierra', async () => {
+    const user = userEvent.setup()
+    renderAt('/proyectos/revealless')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Ver imagen 3/ }))
+    await user.click(
+      screen.getByRole('button', {
+        name: /^Ampliar imagen: Feed de RevealLess con posts de One Piece/,
+      }),
+    )
+    const dialog = screen.getByRole('dialog', { name: captions[2] })
+    expect(within(dialog).getByRole('img')).toHaveAttribute(
+      'src',
+      '/img/proyectos/revealless/continuidades-1896.jpg',
+    )
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('dialog', { name: captions[3] })).toBeInTheDocument()
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('en inglés, con sus etiquetas y pies traducidos', () => {
+    renderAt('/en/proyectos/revealless')
+    expect(screen.getByRole('button', { name: 'Next image' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous image' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', {
+        name: 'Show image 4: One Piece character bounties change depending on the episode you are on.',
+      }),
     ).toBeInTheDocument()
   })
 
-  it('los casos sin vídeo ni capturas reales mantienen su numeración y sus marcadores', () => {
+  it('Madrid Hand lleva sus cuatro capturas en la galería', async () => {
+    const user = userEvent.setup()
     const { container } = renderAt('/proyectos/madrid-hand')
+    expect(counter(container)).toBe('1 / 4')
+    expect(caption(container)).toBe('Portada: especialidad, sedes y horario a primera vista.')
+    expect(gallery(container).querySelector('.gallery__view img')).toHaveAttribute(
+      'src',
+      '/img/proyectos/madrid-hand/inicio-1920.jpg',
+    )
+    await user.click(screen.getByRole('button', { name: /^Ver imagen 4/ }))
+    expect(caption(container)).toBe('Diseño adaptado a móvil.')
     expect(screen.getByRole('heading', { name: /Problema/ })).toHaveTextContent('01Problema')
-    expect(container.querySelector('.video, .shot-zoom')).toBeNull()
+  })
+
+  it('un caso sin capturas reales muestra sus marcadores en la misma galería', () => {
+    const { container } = renderAt('/proyectos/sistema-inventario')
+    expect(gallery(container).querySelector('.gallery__view')).toBeNull()
+    expect(gallery(container).querySelector('.gallery__stage > .shot')).toHaveAttribute(
+      'role',
+      'img',
+    )
+    expect(container.querySelector('.video')).toBeNull()
   })
 })
 

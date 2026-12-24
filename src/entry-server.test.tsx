@@ -87,7 +87,8 @@ describe('prerender', () => {
     expect(html).toContain(
       '<meta property="og:image" content="' + site.url + '/og/revealless-es.png" />',
     )
-    expect(html).toContain('feed-silenciado-1910.jpg')
+    expect(html).toContain('video-portada-1280.jpg')
+    expect(html).toContain('fichas-personaje-1871.jpg')
     expect(html).not.toMatch(/<iframe|youtube(-nocookie)?\.com\/embed|ytimg|googlevideo/)
   })
 

@@ -175,7 +175,6 @@ export interface Content {
     allProjects: string
     meta: { role: string; context: string; stack: string; links: string }
     sections: {
-      video: string
       problem: string
       constraints: string
       decisions: string
@@ -185,6 +184,9 @@ export interface Content {
     }
     decision: { choice: string; why: string; cost: string }
     zoom: string
+    prev: string
+    next: string
+    show: string
     close: string
     play: string
     videoNote: string

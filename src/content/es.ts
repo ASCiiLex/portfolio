@@ -236,7 +236,6 @@ export const es: Content = {
     allProjects: 'Todos los proyectos',
     meta: { role: 'Papel', context: 'Contexto', stack: 'Stack', links: 'Enlaces' },
     sections: {
-      video: 'Vídeo de presentación',
       problem: 'Problema',
       constraints: 'Contexto y restricciones',
       decisions: 'Decisiones y trade-offs',
@@ -246,6 +245,9 @@ export const es: Content = {
     },
     decision: { choice: 'Qué elegí', why: 'Por qué', cost: 'Qué sacrifiqué' },
     zoom: 'Ampliar imagen',
+    prev: 'Imagen anterior',
+    next: 'Imagen siguiente',
+    show: 'Ver imagen',
     close: 'Cerrar',
     play: 'Reproducir',
     videoNote: 'Al reproducirlo se carga el reproductor de YouTube (youtube-nocookie.com).',
@@ -282,12 +284,7 @@ export const es: Content = {
         { label: 'revealless.es', href: 'https://revealless.es' },
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/RevealLess' },
       ],
-      cover: {
-        alt: 'Tres usuarios de RevealLess lado a lado: los dos primeros ven en su feed una publicación sobre la muerte de Smaug en El Hobbit; el tercero, que aún no ha llegado a esa parte, tiene el feed vacío.',
-        caption:
-          'La misma publicación vista por tres usuarios: quien aún no ha llegado a esa parte no la ve.',
-        image: images.revealless.feed,
-      },
+      cover: { alt: 'Captura principal de RevealLess: feed con un spoiler oculto' },
       card: '/img/proyectos/revealless/portada',
       ogImage: '/og/revealless-es.png',
       video: {
@@ -345,6 +342,12 @@ export const es: Content = {
           caption:
             'Las recompensas de los personajes de One Piece cambian según el episodio en el que vas.',
           image: images.revealless.bounties,
+        },
+        {
+          alt: 'Tres usuarios de RevealLess lado a lado: los dos primeros ven en su feed una publicación sobre la muerte de Smaug en El Hobbit; el tercero, que aún no ha llegado a esa parte, tiene el feed vacío.',
+          caption:
+            'La misma publicación vista por tres usuarios: quien aún no ha llegado a esa parte no la ve.',
+          image: images.revealless.feed,
         },
       ],
       result:
@@ -461,9 +464,26 @@ export const es: Content = {
         },
       ],
       shots: [
-        { alt: 'Captura 1 de madridhand.es', caption: P },
-        { alt: 'Captura 2 de madridhand.es', caption: P },
-        { alt: 'Captura 3 de madridhand.es', caption: P },
+        {
+          alt: 'Portada de madridhand.es a 1440 px: logotipo, menú y botón «Pide tu cita aquí»; debajo, el titular «Cirugía de Mano en Madrid: Especialista en Mano y Nervio Periférico», la sede San Francisco de Asís, el horario de martes y miércoles y el botón para pedir cita en esa sede.',
+          caption: 'Portada: especialidad, sedes y horario a primera vista.',
+          image: images.madridHand.home,
+        },
+        {
+          alt: 'Sección de la portada de madridhand.es «Cirugía de Mano en Madrid con técnicas quirúrgicas avanzadas»: ocho tarjetas con icono para Cirugía de Mano, Nervio Periférico, Túnel Carpiano, Prótesis y placas, Artroscopia, Fracturas, Microcirugía y Lesiones.',
+          caption: 'Tratamientos organizados para que el paciente encuentre su caso.',
+          image: images.madridHand.treatments,
+        },
+        {
+          alt: 'Página «Pedir cita» de madridhand.es: titular «Consulte con Madrid Hand Surgery Center» y el asistente de reserva online vacío, con los pasos Seleccionar tipo de consulta, Fecha y Hora y Tu Información, y un desplegable para elegir el servicio.',
+          caption: 'Reserva de cita online, sin pasar por el teléfono.',
+          image: images.madridHand.booking,
+        },
+        {
+          alt: 'Portada de madridhand.es en un móvil de 390 px: menú plegado, logotipo, botón «Pide tu cita aquí» y el titular, la sede y el horario apilados en una columna.',
+          caption: 'Diseño adaptado a móvil.',
+          image: images.madridHand.mobile,
+        },
       ],
       result:
         'Las citas llegan solo por posicionamiento orgánico, sin ninguna promoción. [pendiente: cifras de Search Console y reservas]',

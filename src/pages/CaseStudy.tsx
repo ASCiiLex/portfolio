@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { ArrowLeft } from '../components/icons'
+import { Gallery } from '../components/Gallery'
 import { Shot } from '../components/Shot'
 import { Video } from '../components/Video'
 import type { CaseStudy as Case } from '../content/types'
@@ -31,8 +32,6 @@ export function CaseStudy() {
 function CaseView({ c, n, next }: { c: Case; n: number; next: Case }) {
   const { t, to } = useLang()
   const cs = t.caseStudy
-  // El vídeo, si lo hay, es la sección 01 y desplaza la numeración del resto.
-  const k = c.video ? 1 : 0
 
   return (
     <>
@@ -69,29 +68,26 @@ function CaseView({ c, n, next }: { c: Case; n: number; next: Case }) {
         </dl>
       </section>
 
-      <figure className="container case__cover">
-        <Shot shot={c.cover} tint={c.tint} ratio="16 / 8" eager />
-        {c.cover.caption && <figcaption>{c.cover.caption}</figcaption>}
-      </figure>
-
-      {c.video && (
-        <section className="section section--case">
-          <div className="container">
-            <Heading n={1}>{cs.sections.video}</Heading>
+      {/* El vídeo, si lo hay, es el elemento principal del caso; si no, la captura de portada. */}
+      <div className="container case__cover">
+        {c.video ? (
+          <>
             <Video video={c.video} />
             <p className="video__note">{cs.videoNote}</p>
-          </div>
-        </section>
-      )}
+          </>
+        ) : (
+          <Shot shot={c.cover} tint={c.tint} ratio="16 / 8" eager />
+        )}
+      </div>
 
       <section className="section section--alt section--case">
         <div className="container case__two">
           <div>
-            <Heading n={1 + k}>{cs.sections.problem}</Heading>
+            <Heading n={1}>{cs.sections.problem}</Heading>
             <p className="prose">{c.problem}</p>
           </div>
           <div>
-            <Heading n={2 + k}>{cs.sections.constraints}</Heading>
+            <Heading n={2}>{cs.sections.constraints}</Heading>
             <p className="prose">{c.constraints}</p>
           </div>
         </div>
@@ -99,7 +95,7 @@ function CaseView({ c, n, next }: { c: Case; n: number; next: Case }) {
 
       <section className="section section--case">
         <div className="container">
-          <Heading n={3 + k}>{cs.sections.decisions}</Heading>
+          <Heading n={3}>{cs.sections.decisions}</Heading>
           <div className="decisions">
             {c.decisions.map((d) => (
               <article key={d.choice} className="decision">
@@ -123,22 +119,15 @@ function CaseView({ c, n, next }: { c: Case; n: number; next: Case }) {
 
       <section className="section section--alt section--case">
         <div className="container">
-          <Heading n={4 + k}>{cs.sections.shots}</Heading>
-          <div className="shots">
-            {c.shots.map((s) => (
-              <figure key={s.alt} className={s.image ? 'shots__full' : undefined}>
-                <Shot shot={s} tint="neutral" ratio="4 / 3" />
-                {s.caption && <figcaption>{s.caption}</figcaption>}
-              </figure>
-            ))}
-          </div>
+          <Heading n={4}>{cs.sections.shots}</Heading>
+          <Gallery shots={c.shots} />
         </div>
       </section>
 
       <section className="section section--case">
         <div className="container case__result">
           <div>
-            <Heading n={5 + k}>{cs.sections.result}</Heading>
+            <Heading n={5}>{cs.sections.result}</Heading>
             <p className="prose">{c.result}</p>
           </div>
           {c.metrics.length > 0 && (
@@ -156,7 +145,7 @@ function CaseView({ c, n, next }: { c: Case; n: number; next: Case }) {
 
       <section className="section section--alt section--case">
         <div className="container">
-          <Heading n={6 + k}>{cs.sections.next}</Heading>
+          <Heading n={6}>{cs.sections.next}</Heading>
           <p className="prose case__next">{c.next}</p>
         </div>
       </section>

@@ -4,7 +4,8 @@ import { useLang } from '../i18n'
 import { CONTAINER_SIZES, Picture } from './Shot'
 
 // Fachada: portada propia y botón de play. El reproductor de youtube-nocookie.com solo se carga
-// al pulsar, así que antes no hay peticiones a Google ni cookies.
+// al pulsar, así que antes no hay peticiones a Google ni cookies. Es el elemento principal del
+// caso: su portada se carga con prioridad.
 export function Video({ video }: { video: VideoData }) {
   const { t } = useLang()
   const [playing, setPlaying] = useState(false)
@@ -33,7 +34,7 @@ export function Video({ video }: { video: VideoData }) {
           aria-label={`${t.caseStudy.play}: ${video.title}`}
           onClick={() => setPlaying(true)}
         >
-          <Picture image={video.poster} alt="" sizes={CONTAINER_SIZES} />
+          <Picture image={video.poster} alt="" sizes={CONTAINER_SIZES} eager />
           <span className="video__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="28" height="28" focusable="false">
               <path d="M8 5v14l11-7z" fill="currentColor" />

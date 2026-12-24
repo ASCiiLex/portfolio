@@ -237,7 +237,6 @@ export const en: Content = {
     allProjects: 'All projects',
     meta: { role: 'Role', context: 'Context', stack: 'Stack', links: 'Links' },
     sections: {
-      video: 'Presentation video',
       problem: 'Problem',
       constraints: 'Context and constraints',
       decisions: 'Decisions and trade-offs',
@@ -247,6 +246,9 @@ export const en: Content = {
     },
     decision: { choice: 'What I chose', why: 'Why', cost: 'What I gave up' },
     zoom: 'Enlarge image',
+    prev: 'Previous image',
+    next: 'Next image',
+    show: 'Show image',
     close: 'Close',
     play: 'Play',
     videoNote: 'Playing it loads the YouTube player (youtube-nocookie.com).',
@@ -285,12 +287,7 @@ export const en: Content = {
         { label: 'revealless.es', href: 'https://revealless.es' },
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/RevealLess' },
       ],
-      cover: {
-        alt: 'Three RevealLess users side by side: the first two see a post about Smaug’s death in The Hobbit in their feed; the third, who has not reached that part yet, has an empty feed.',
-        caption:
-          'The same post seen by three users: whoever has not reached that part yet does not see it.',
-        image: images.revealless.feed,
-      },
+      cover: { alt: 'Main RevealLess screenshot: feed with a hidden spoiler' },
       card: '/img/proyectos/revealless/portada',
       ogImage: '/og/revealless-en.png',
       video: {
@@ -347,6 +344,12 @@ export const en: Content = {
           alt: 'One Piece (Anime) page seen by two users: at episode 313 Luffy’s bounty is 300,000,000 ฿ and at episode 72 it is 30,000,000 ฿, and Zoro and Nami show none yet. The interface is in Spanish.',
           caption: 'One Piece character bounties change depending on the episode you are on.',
           image: images.revealless.bounties,
+        },
+        {
+          alt: 'Three RevealLess users side by side: the first two see a post about Smaug’s death in The Hobbit in their feed; the third, who has not reached that part yet, has an empty feed.',
+          caption:
+            'The same post seen by three users: whoever has not reached that part yet does not see it.',
+          image: images.revealless.feed,
         },
       ],
       result: 'Deployed to production and passed as a master’s thesis. Not yet open to the public.',
@@ -460,9 +463,26 @@ export const en: Content = {
         },
       ],
       shots: [
-        { alt: 'madridhand.es screenshot 1', caption: P },
-        { alt: 'madridhand.es screenshot 2', caption: P },
-        { alt: 'madridhand.es screenshot 3', caption: P },
+        {
+          alt: 'madridhand.es home page at 1440 px: logo, menu and a “Pide tu cita aquí” (book an appointment) button; below, the headline about hand and peripheral nerve surgery in Madrid, the San Francisco de Asís location, Tuesday and Wednesday opening hours and a button to book at that location. The site is in Spanish.',
+          caption: 'Home page: specialty, locations and opening hours at a glance.',
+          image: images.madridHand.home,
+        },
+        {
+          alt: 'Section of the madridhand.es home page about advanced hand surgery techniques: eight cards with icons for hand surgery, peripheral nerve, carpal tunnel, prostheses and plates, arthroscopy, fractures, microsurgery and injuries. The site is in Spanish.',
+          caption: 'Treatments organised so patients can find their case.',
+          image: images.madridHand.treatments,
+        },
+        {
+          alt: 'madridhand.es booking page: a “Consulte con Madrid Hand Surgery Center” headline and the empty online booking wizard, with steps for consultation type, date and time and personal details, and a drop-down to choose the service. The site is in Spanish.',
+          caption: 'Online appointment booking, no phone call needed.',
+          image: images.madridHand.booking,
+        },
+        {
+          alt: 'madridhand.es home page on a 390 px phone: collapsed menu, logo, a “Pide tu cita aquí” button and the headline, location and opening hours stacked in a single column. The site is in Spanish.',
+          caption: 'Mobile-friendly design.',
+          image: images.madridHand.mobile,
+        },
       ],
       result:
         'Appointments come in through organic search alone, with no promotion. [pending: Search Console and booking figures]',
