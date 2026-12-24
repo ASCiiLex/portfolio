@@ -183,10 +183,7 @@ function CaseView({ c, n, next }: { c: Case; n: number; next: Case }) {
 
       {/* El fondo alterna según las secciones que quedan, empezando por el alternativo. */}
       {sections.map((body, i) => (
-        <section
-          key={i}
-          className={`section section--case${i % 2 === 0 ? ' section--alt' : ''}`}
-        >
+        <section key={i} className={`section section--case${i % 2 === 0 ? ' section--alt' : ''}`}>
           {body}
         </section>
       ))}

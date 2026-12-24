@@ -613,7 +613,11 @@ describe('datos pendientes', () => {
     const { container } = renderAt('/proyectos/sistema-inventario')
     const decisions = [...container.querySelectorAll('.decision')]
     expect(decisions).toHaveLength(3)
-    expect(decisions.map((d) => d.textContent?.includes('Qué sacrifiqué'))).toEqual([true, false, true])
+    expect(decisions.map((d) => d.textContent?.includes('Qué sacrifiqué'))).toEqual([
+      true,
+      false,
+      true,
+    ])
   })
 
   it('los datos pendientes siguen en el contenido para reaparecer al rellenarlos', () => {
