@@ -23,6 +23,7 @@ export const SECTION_IDS = [
 ] as const
 
 // Capturas y portadas de vídeo que genera scripts/capturas.py (alto al ancho mayor).
+// Las cabeceras de marca, `npm run og`.
 const img = (slug: string, name: string, widths: number[], height: number) => ({
   src: `/img/proyectos/${slug}/${name}`,
   widths,
@@ -42,6 +43,11 @@ export const images = {
     treatments: img('madrid-hand', 'tratamientos', [320, 640, 1280, 1920], 653),
     booking: img('madrid-hand', 'pedir-cita', [320, 640, 1280, 1920], 1265),
     mobile: img('madrid-hand', 'inicio-movil', [320, 640, 780], 1688),
+    // Portada de marca a 16:8 para la cabecera del caso: la genera `npm run og`.
+    head: img('madrid-hand', 'cabecera', [800, 1600], 800),
+  },
+  sistemaInventario: {
+    head: img('sistema-inventario', 'cabecera', [800, 1600], 800),
   },
 }
 

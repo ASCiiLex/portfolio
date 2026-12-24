@@ -1,7 +1,9 @@
 // Genera, en el tema oscuro de la web:
 // - public/og/default-{es,en}.png: Open Graph por defecto (1200×630);
 // - public/img/proyectos/<slug>/portada.{webp,jpg}: portada de marca de cada tarjeta (16:10);
-// - public/og/<slug>-{es,en}.png: la misma portada como Open Graph de cada caso.
+// - public/og/<slug>-{es,en}.png: la misma portada como Open Graph de cada caso;
+// - public/img/proyectos/<slug>/cabecera-{800,1600}.{webp,jpg}: la misma portada en la cabecera del caso
+//   (16:8), solo en los casos con `size.head`: los que no tienen vídeo, que ahí tiene preferencia.
 // Los logos salen de brand-src/, que no se sube al repositorio ni entra en el build.
 // Se ejecuta a mano: npm run og
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -118,7 +120,8 @@ const madridHand = await logo(await dataUrl(join(brand, 'IMAGOTIPO VERTICAL.png'
 })
 
 // Cada portada: fondo, color del pie del Open Graph, contenido a su tamaño natural (logo recortado
-// o texto a 100 px) y tamaño en la tarjeta y en el Open Graph (ancho en px del logo, o cuerpo del texto).
+// o texto a 100 px) y tamaño en la tarjeta, en el Open Graph y en la cabecera de 1600×800 (ancho en px
+// del logo, o cuerpo del texto). En la cabecera, el de la tarjeta por 1,6: la misma proporción con el alto.
 // `anchor` es la altura del contenido que va en la línea común: en los logos, el centro de una franja de
 // filas (`band`: 0 la de arriba, 1 la segunda…) o del hueco entre dos franjas (`gap`: 0, entre la 0 y la 1);
 // en el texto, el centro del nombre.
@@ -137,14 +140,14 @@ const COVERS = {
     foot: '#AEB8DA',
     content: `<img src="${madridHand}">`,
     anchor: { gap: 0 },
-    size: { card: 470, og: 535 },
+    size: { card: 470, og: 535, head: 752 },
   },
   // Sin logo: portada tipográfica con el verde de las tarjetas del prototipo.
   'sistema-inventario': {
     bg: '#15291F',
     foot: '#9FDCBC',
     content: `<div class="type"><div class="name">Sistema<span>Inventario</span></div><small>Django · Python · SQL</small></div>`,
-    size: { card: 82, og: 96 },
+    size: { card: 82, og: 96, head: 131 },
   },
 }
 
@@ -242,18 +245,42 @@ for (const [slug, cover] of Object.entries(COVERS)) {
 // en la línea común `cy`, el centro vertical (en el Open Graph, el de la zona por encima del pie).
 const layout = (w, cy, key) =>
   Object.fromEntries(
-    Object.entries(COVERS).map(([slug, c]) => {
-      const n = natural[slug]
-      const zoom = c.content.startsWith('<img') ? c.size[key] / n.w : c.size[key] / 100
-      return [
-        slug,
-        { zoom, top: Math.round(cy - n.anchor * zoom), left: Math.round((w - n.w * zoom) / 2) },
-      ]
-    }),
+    Object.entries(COVERS)
+      .filter(([, c]) => c.size[key])
+      .map(([slug, c]) => {
+        const n = natural[slug]
+        const zoom = c.content.startsWith('<img') ? c.size[key] / n.w : c.size[key] / 100
+        return [
+          slug,
+          { zoom, top: Math.round(cy - n.anchor * zoom), left: Math.round((w - n.w * zoom) / 2) },
+        ]
+      }),
   )
 const cardLayout = layout(800, 250, 'card')
 // En el Open Graph, el centro útil queda por encima del pie.
 const ogLayout = layout(1200, (630 - 56) / 2, 'og')
+const headLayout = layout(1600, 400, 'head')
+
+// Reduce una captura PNG a `w` de ancho y la codifica (WebP o JPEG) con el canvas de Chromium.
+const encode = async (png, w, type, quality) =>
+  Buffer.from(
+    await page.evaluate(
+      async ({ b64, w, type, quality }) => {
+        const img = new Image()
+        img.src = `data:image/png;base64,${b64}`
+        await img.decode()
+        const c = document.createElement('canvas')
+        c.width = w
+        c.height = Math.round((img.height * w) / img.width)
+        const ctx = c.getContext('2d')
+        ctx.imageSmoothingQuality = 'high'
+        ctx.drawImage(img, 0, 0, c.width, c.height)
+        return c.toDataURL(type, quality).split(',')[1]
+      },
+      { b64: png.toString('base64'), w, type, quality },
+    ),
+    'base64',
+  )
 
 for (const [slug, cover] of Object.entries(COVERS)) {
   const dir = join(root, 'public', 'img', 'proyectos', slug)
@@ -263,6 +290,20 @@ for (const [slug, cover] of Object.entries(COVERS)) {
   const png = await shoot(card, 800, 500, { type: 'png' })
   await writeFile(join(dir, 'portada.webp'), Buffer.from(await toWebp(png, 0.9), 'base64'))
   await shoot(card, 800, 500, { path: join(dir, 'portada.jpg'), type: 'jpeg', quality: 88 })
+  if (headLayout[slug]) {
+    const head = await shoot(
+      coverHtml(cover, { w: 1600, h: 800, ...headLayout[slug] }),
+      1600,
+      800,
+      {
+        type: 'png',
+      },
+    )
+    for (const w of [800, 1600]) {
+      await writeFile(join(dir, `cabecera-${w}.webp`), await encode(head, w, 'image/webp', 0.9))
+      await writeFile(join(dir, `cabecera-${w}.jpg`), await encode(head, w, 'image/jpeg', 0.88))
+    }
+  }
   for (const [lang, { label }] of Object.entries(LANGS)) {
     const og = coverHtml(cover, { w: 1200, h: 630, og: true, label, ...ogLayout[slug] })
     await shoot(og, 1200, 630, { path: join(out, `${slug}-${lang}.png`) })

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from
 import type { Shot as ShotData, ShotImage } from '../content/types'
 import { useLang } from '../i18n'
 import { ArrowLeft, ArrowRight } from './icons'
-import { CONTAINER_SIZES, Picture, Shot } from './Shot'
+import { CONTAINER_SIZES, Picture, Shot, srcSet } from './Shot'
 
 // Desplazamiento mínimo, en px, para que un gesto cuente como deslizar.
 const SWIPE = 40
@@ -17,8 +17,29 @@ export function Gallery({ shots }: { shots: ShotData[] }) {
   const [moved, setMoved] = useState(false)
   const [zoom, setZoom] = useState(false)
   const thumbs = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const touchX = useRef<number | null>(null)
   const total = shots.length
+
+  // Cuando termina la imagen activa, se precargan la anterior y la siguiente con los mismos `sizes`
+  // que el visor: al cambiar, el navegador ya tiene el tamaño que va a elegir y no se ve el fondo vacío.
+  useEffect(() => {
+    const view = stage.current?.querySelector<HTMLImageElement>('.gallery__view img')
+    if (!view || total < 2) return
+    const preload = () => {
+      for (const s of [shots[(index + total - 1) % total], shots[(index + 1) % total]]) {
+        if (!s?.image) continue
+        const img = new Image()
+        img.sizes = CONTAINER_SIZES
+        img.srcset = srcSet(s.image, 'webp')
+      }
+    }
+    // La primera puede llegar cargada en el HTML prerenderizado, antes de hidratar.
+    if (view.complete) preload()
+    else view.addEventListener('load', preload, { once: true })
+    return () => view.removeEventListener('load', preload)
+  }, [index, shots, total])
+
   const shot = shots[index]
   if (!shot) return null
 
@@ -52,6 +73,7 @@ export function Gallery({ shots }: { shots: ShotData[] }) {
     <figure className="gallery" onKeyDown={total > 1 ? onKeyDown : undefined}>
       <div
         className="gallery__stage"
+        ref={stage}
         onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
         onTouchEnd={onTouchEnd}
       >

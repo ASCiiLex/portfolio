@@ -376,7 +376,8 @@ export const es: Content = {
         { label: 'Demo', href: 'https://sistemainventario.up.railway.app' },
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/SistemaInventario_Django' },
       ],
-      cover: { alt: 'Captura principal de SistemaInventario: dashboard' },
+      // Portada de marca, decorativa: el nombre del caso ya está en el h1.
+      cover: { alt: '', image: images.sistemaInventario.head },
       card: '/img/proyectos/sistema-inventario/portada',
       ogImage: '/og/sistema-inventario-es.png',
       problem:
@@ -434,7 +435,8 @@ export const es: Content = {
       ],
       links: [{ label: 'madridhand.es', href: 'https://madridhand.es' }],
       // Capturas sin datos de pacientes.
-      cover: { alt: 'Captura principal de madridhand.es: portada' },
+      // Portada de marca, decorativa: el nombre del caso ya está en el h1.
+      cover: { alt: '', image: images.madridHand.head },
       card: '/img/proyectos/madrid-hand/portada',
       ogImage: '/og/madrid-hand-es.png',
       problem:

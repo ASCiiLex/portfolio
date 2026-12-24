@@ -1,6 +1,6 @@
 import type { Shot as ShotData, ShotImage, Tint } from '../content/types'
 
-const srcSet = (img: ShotImage, ext: string) =>
+export const srcSet = (img: ShotImage, ext: string) =>
   img.widths.map((w) => `${img.src}-${w}.${ext} ${w}w`).join(', ')
 
 // Ancho del contenedor: 1200 px menos 2×32 de margen; por debajo, casi todo el viewport.

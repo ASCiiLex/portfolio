@@ -376,7 +376,8 @@ export const en: Content = {
         { label: 'Demo', href: 'https://sistemainventario.up.railway.app' },
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/SistemaInventario_Django' },
       ],
-      cover: { alt: 'Main SistemaInventario screenshot: dashboard' },
+      // Portada de marca, decorativa: el nombre del caso ya está en el h1.
+      cover: { alt: '', image: images.sistemaInventario.head },
       card: '/img/proyectos/sistema-inventario/portada',
       ogImage: '/og/sistema-inventario-en.png',
       problem:
@@ -433,7 +434,8 @@ export const en: Content = {
         'Members',
       ],
       links: [{ label: 'madridhand.es', href: 'https://madridhand.es' }],
-      cover: { alt: 'Main madridhand.es screenshot: home page' },
+      // Portada de marca, decorativa: el nombre del caso ya está en el h1.
+      cover: { alt: '', image: images.madridHand.head },
       card: '/img/proyectos/madrid-hand/portada',
       ogImage: '/og/madrid-hand-en.png',
       problem:

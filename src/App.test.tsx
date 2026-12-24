@@ -183,6 +183,34 @@ describe('caso de RevealLess: vídeo principal', () => {
   })
 })
 
+describe('cabecera de los casos', () => {
+  it.each(['madrid-hand', 'sistema-inventario'])(
+    'sin vídeo, %s lleva su portada de marca a 16:8, decorativa y con prioridad',
+    (slug) => {
+      const { container } = renderAt(`/proyectos/${slug}`)
+      const cover = container.querySelector('.case__cover') as HTMLElement
+      expect(cover.querySelector('.video')).toBeNull()
+      expect(cover.querySelector('[role="img"]')).toBeNull()
+      const img = cover.querySelector('img')
+      expect(img).toHaveAttribute('alt', '')
+      expect(img).toHaveAttribute('src', `/img/proyectos/${slug}/cabecera-1600.jpg`)
+      expect(img).toHaveAttribute('width', '1600')
+      expect(img).toHaveAttribute('height', '800')
+      expect(img).toHaveAttribute('loading', 'eager')
+      expect(cover.querySelector('source')?.getAttribute('srcset')).toBe(
+        `/img/proyectos/${slug}/cabecera-800.webp 800w, /img/proyectos/${slug}/cabecera-1600.webp 1600w`,
+      )
+    },
+  )
+
+  it('con vídeo, el vídeo tiene preferencia sobre la portada', () => {
+    const { container } = renderAt('/proyectos/revealless')
+    const cover = container.querySelector('.case__cover') as HTMLElement
+    expect(cover.querySelector('.video')).not.toBeNull()
+    expect(cover.querySelector('img')?.getAttribute('src')).toMatch(/video-portada/)
+  })
+})
+
 describe('galería de capturas', () => {
   const captions = [
     'Al avanzar en la obra cambian hasta las fichas de personaje: Frodo pasa de «Portador del Anillo» a «Partió a los Puertos Grises».',
@@ -315,6 +343,38 @@ describe('galería de capturas', () => {
         name: 'Show image 4: One Piece character bounties change depending on the episode you are on.',
       }),
     ).toBeInTheDocument()
+  })
+
+  it('al cargar la imagen activa precarga la anterior y la siguiente, con los sizes del visor', async () => {
+    const created: { sizes: string; srcset: string }[] = []
+    vi.stubGlobal(
+      'Image',
+      class {
+        sizes = ''
+        srcset = ''
+        constructor() {
+          created.push(this)
+        }
+      },
+    )
+    const user = userEvent.setup()
+    const { container } = renderAt('/proyectos/revealless')
+    const view = () => gallery(container).querySelector('.gallery__view img') as HTMLElement
+    const preloaded = () => created.map((i) => i.srcset.split(' ')[0])
+    fireEvent.load(view())
+    expect(preloaded()).toEqual([
+      '/img/proyectos/revealless/feed-silenciado-320.webp',
+      '/img/proyectos/revealless/publicar-frontera-320.webp',
+    ])
+    expect(created[0]?.sizes).toBe('(min-width: 1200px) 1136px, 100vw')
+    expect(created[0]?.srcset).toContain('feed-silenciado-1910.webp 1910w')
+    created.length = 0
+    await user.click(screen.getByRole('button', { name: 'Imagen siguiente' }))
+    fireEvent.load(view())
+    expect(preloaded()).toEqual([
+      '/img/proyectos/revealless/fichas-personaje-320.webp',
+      '/img/proyectos/revealless/continuidades-320.webp',
+    ])
   })
 
   it('Madrid Hand lleva sus cuatro capturas en la galería', async () => {
