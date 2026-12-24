@@ -10,11 +10,28 @@ export interface Seo {
   description: string
 }
 
-// Sin `src`, se pinta un marcador con el texto alternativo.
+// Captura real en public/: `<src>-<ancho>.webp` y `.jpg` por cada ancho (de menor a mayor),
+// y su alto al ancho mayor para reservar el hueco. Las genera scripts/capturas.py.
+export interface ShotImage {
+  src: string
+  widths: number[]
+  height: number
+}
+
+// Sin `image`, se pinta un marcador con el texto alternativo.
 export interface Shot {
   alt: string
   caption?: string
-  src?: string
+  image?: ShotImage
+}
+
+// Vídeo de YouTube tras una fachada: no se carga nada de YouTube hasta pulsar.
+export interface Video {
+  id: string
+  // Título accesible del reproductor y del botón.
+  title: string
+  // Portada propia en public/, como ShotImage.
+  poster: ShotImage
 }
 
 export interface ExtLink {
@@ -54,6 +71,7 @@ export interface CaseStudy {
   card?: string
   // Imagen Open Graph propia (1200×630, en public/); sin ella, la de por defecto.
   ogImage?: string
+  video?: Video
   problem: string
   constraints: string
   decisions: Decision[]
@@ -157,6 +175,7 @@ export interface Content {
     allProjects: string
     meta: { role: string; context: string; stack: string; links: string }
     sections: {
+      video: string
       problem: string
       constraints: string
       decisions: string
@@ -165,6 +184,10 @@ export interface Content {
       next: string
     }
     decision: { choice: string; why: string; cost: string }
+    zoom: string
+    close: string
+    play: string
+    videoNote: string
     navLabel: string
     back: string
     nextCase: string

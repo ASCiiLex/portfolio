@@ -1,3 +1,4 @@
+import { images, videos } from './site'
 import type { Content } from './types'
 
 const P = '[pendiente]'
@@ -235,6 +236,7 @@ export const es: Content = {
     allProjects: 'Todos los proyectos',
     meta: { role: 'Papel', context: 'Contexto', stack: 'Stack', links: 'Enlaces' },
     sections: {
+      video: 'Vídeo de presentación',
       problem: 'Problema',
       constraints: 'Contexto y restricciones',
       decisions: 'Decisiones y trade-offs',
@@ -243,6 +245,10 @@ export const es: Content = {
       next: 'Qué haría después',
     },
     decision: { choice: 'Qué elegí', why: 'Por qué', cost: 'Qué sacrifiqué' },
+    zoom: 'Ampliar imagen',
+    close: 'Cerrar',
+    play: 'Reproducir',
+    videoNote: 'Al reproducirlo se carga el reproductor de YouTube (youtube-nocookie.com).',
     navLabel: 'Casos de estudio',
     back: 'Volver a proyectos',
     nextCase: 'Siguiente caso',
@@ -276,9 +282,19 @@ export const es: Content = {
         { label: 'revealless.es', href: 'https://revealless.es' },
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/RevealLess' },
       ],
-      cover: { alt: 'Captura principal de RevealLess: feed con un spoiler oculto' },
+      cover: {
+        alt: 'Tres usuarios de RevealLess lado a lado: los dos primeros ven en su feed una publicación sobre la muerte de Smaug en El Hobbit; el tercero, que aún no ha llegado a esa parte, tiene el feed vacío.',
+        caption:
+          'La misma publicación vista por tres usuarios: quien aún no ha llegado a esa parte no la ve.',
+        image: images.revealless.feed,
+      },
       card: '/img/proyectos/revealless/portada',
       ogImage: '/og/revealless-es.png',
+      video: {
+        id: videos.revealless,
+        title: 'Vídeo de presentación de RevealLess',
+        poster: images.revealless.poster,
+      },
       problem:
         'En las redes sociales no se puede hablar de una serie sin arriesgarte a destripársela a otros, o a que te la destripen a ti.',
       constraints:
@@ -307,16 +323,28 @@ export const es: Content = {
       ],
       shots: [
         {
-          alt: 'Captura de RevealLess: progreso por episodio',
-          caption: 'Marcar el progreso en una serie por episodio.',
+          alt: 'Ficha de El Señor de los Anillos (Películas) vista por tres usuarios con un progreso del 33 %, 66 % y 100 %: la descripción de Frodo pasa de «Portador del Anillo» a «Se separó de la Comunidad» y a «Partió a los Puertos Grises».',
+          caption:
+            'Al avanzar en la obra cambian hasta las fichas de personaje: Frodo pasa de «Portador del Anillo» a «Partió a los Puertos Grises».',
+          image: images.revealless.characters,
         },
         {
-          alt: 'Captura de RevealLess: publicación con aviso de la IA',
-          caption: 'Publicación etiquetada con capítulo, con aviso de la IA.',
+          alt: 'Formulario de publicación de RevealLess: post comparativo entre El Señor de los Anillos y Star Wars, con el aviso «Crossover: solo lo verá quien haya llegado en las dos obras», un tema nuevo propuesto y la parte de cada obra de la que habla.',
+          caption:
+            'Publicar con frontera de spoiler: la IA la sugiere y, en un crossover, solo lo ve quien ha llegado en las dos obras.',
+          image: images.revealless.publish,
         },
         {
-          alt: 'Captura de RevealLess: manga y anime',
-          caption: 'Blindaje entre continuidades: manga y anime.',
+          alt: 'Feed de RevealLess con posts de One Piece: uno compara una viñeta del manga con la misma escena del anime e indica la saga de Arabasta y el arco de Whisky Peak; otros enfrentan a Usopp con Sogeking y a Katakuri con King.',
+          caption:
+            'Continuidades enlazadas: un post que compara el manga y el anime de One Piece, con su saga y su arco.',
+          image: images.revealless.continuities,
+        },
+        {
+          alt: 'Ficha de One Piece (Anime) vista por dos usuarios: en el episodio 313 la recompensa de Luffy es de 300.000.000 ฿ y en el episodio 72, de 30.000.000 ฿, y Zoro y Nami aún no muestran la suya.',
+          caption:
+            'Las recompensas de los personajes de One Piece cambian según el episodio en el que vas.',
+          image: images.revealless.bounties,
         },
       ],
       result:

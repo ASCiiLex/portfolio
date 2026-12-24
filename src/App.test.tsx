@@ -146,6 +146,94 @@ describe('rutas', () => {
   )
 })
 
+describe('caso de RevealLess: capturas y vídeo', () => {
+  it('las capturas van en WebP con JPEG de respaldo, en varios anchos y sin recortar', () => {
+    const { container } = renderAt('/proyectos/revealless')
+    const pictures = container.querySelectorAll('.shot-zoom picture')
+    // La principal y las cuatro de la sección.
+    expect(pictures).toHaveLength(5)
+    const [first] = pictures
+    expect(first?.querySelector('source')).toHaveAttribute('type', 'image/webp')
+    expect(first?.querySelector('source')?.getAttribute('srcset')).toBe(
+      '/img/proyectos/revealless/feed-silenciado-640.webp 640w, /img/proyectos/revealless/feed-silenciado-1280.webp 1280w, /img/proyectos/revealless/feed-silenciado-1910.webp 1910w',
+    )
+    const img = first?.querySelector('img')
+    expect(img).toHaveAttribute('src', '/img/proyectos/revealless/feed-silenciado-1910.jpg')
+    expect(img).toHaveAttribute('width', '1910')
+    expect(img).toHaveAttribute('height', '987')
+    // La principal es la única que no espera al scroll.
+    expect(img).toHaveAttribute('loading', 'eager')
+    expect(pictures[1]?.querySelector('img')).toHaveAttribute('loading', 'lazy')
+    expect(
+      screen.getByText(
+        'La misma publicación vista por tres usuarios: quien aún no ha llegado a esa parte no la ve.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('al pulsar una captura se amplía en un diálogo con su pie, y se cierra', async () => {
+    const user = userEvent.setup()
+    renderAt('/proyectos/revealless')
+    const caption =
+      'Continuidades enlazadas: un post que compara el manga y el anime de One Piece, con su saga y su arco.'
+    // La imagen grande no se pide hasta abrir.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.click(
+      screen.getByRole('button', {
+        name: /^Ampliar imagen: Feed de RevealLess con posts de One Piece/,
+      }),
+    )
+    const dialog = screen.getByRole('dialog', { name: caption })
+    expect(within(dialog).getByText(caption)).toBeInTheDocument()
+    expect(within(dialog).getByRole('img')).toHaveAttribute(
+      'src',
+      '/img/proyectos/revealless/continuidades-1896.jpg',
+    )
+    await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('el vídeo no carga nada de YouTube hasta pulsar play', async () => {
+    const user = userEvent.setup()
+    const { container } = renderAt('/proyectos/revealless')
+    const section = screen.getByRole('heading', { name: /Vídeo de presentación/ })
+    expect(section).toHaveTextContent('01Vídeo de presentación')
+    // El vídeo desplaza la numeración del resto.
+    expect(screen.getByRole('heading', { name: /Problema/ })).toHaveTextContent('02Problema')
+    expect(container.querySelector('iframe')).toBeNull()
+    expect(container.innerHTML).not.toMatch(/youtube(-nocookie)?\.com\/embed|ytimg|googlevideo/)
+    expect(container.querySelector('.video picture source')?.getAttribute('srcset')).toContain(
+      '/img/proyectos/revealless/video-portada-1280.webp',
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Reproducir: Vídeo de presentación de RevealLess' }),
+    )
+    const frame = screen.getByTitle('Vídeo de presentación de RevealLess')
+    expect(frame).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/lq8sGbHnAWM?autoplay=1&rel=0',
+    )
+    expect(frame).toHaveFocus()
+  })
+
+  it('en inglés, con su título y sus pies traducidos', () => {
+    renderAt('/en/proyectos/revealless')
+    expect(
+      screen.getByRole('button', { name: 'Play: RevealLess presentation video' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('One Piece character bounties change depending on the episode you are on.'),
+    ).toBeInTheDocument()
+  })
+
+  it('los casos sin vídeo ni capturas reales mantienen su numeración y sus marcadores', () => {
+    const { container } = renderAt('/proyectos/madrid-hand')
+    expect(screen.getByRole('heading', { name: /Problema/ })).toHaveTextContent('01Problema')
+    expect(container.querySelector('.video, .shot-zoom')).toBeNull()
+  })
+})
+
 describe('formulario «¿Qué necesitas?»', () => {
   const fillValid = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.type(screen.getByLabelText(/Nombre/), 'Ana')

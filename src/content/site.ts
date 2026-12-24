@@ -21,3 +21,22 @@ export const SECTION_IDS = [
   'que-necesitas',
   'contacto',
 ] as const
+
+// Capturas y portadas de vídeo que genera scripts/capturas.py (alto al ancho mayor).
+const rl = (name: string, widths: number[], height: number) => ({
+  src: `/img/proyectos/revealless/${name}`,
+  widths,
+  height,
+})
+export const images = {
+  revealless: {
+    feed: rl('feed-silenciado', [640, 1280, 1910], 987),
+    characters: rl('fichas-personaje', [640, 1280, 1871], 782),
+    publish: rl('publicar-frontera', [592], 983),
+    continuities: rl('continuidades', [640, 1280, 1896], 912),
+    bounties: rl('recompensas', [640, 1252], 855),
+    poster: rl('video-portada', [640, 1280], 720),
+  },
+}
+
+export const videos = { revealless: 'lq8sGbHnAWM' }

@@ -66,6 +66,31 @@ describe('prerender', () => {
     }
   })
 
+  it('cada captura y portada de vídeo tiene en public/ su WebP y su JPEG en cada ancho', () => {
+    for (const lang of LANGS) {
+      for (const c of publishedCases(contents[lang])) {
+        const imgs = [c.cover, ...c.shots].flatMap((s) => (s.image ? [s.image] : []))
+        if (c.video) imgs.push(c.video.poster)
+        for (const img of imgs) {
+          for (const w of img.widths) {
+            for (const ext of ['webp', 'jpg']) {
+              expect(inPublic).toContain(`/public${img.src}-${w}.${ext}`)
+            }
+          }
+        }
+      }
+    }
+  })
+
+  it('el caso de RevealLess no usa una captura como Open Graph ni carga YouTube al servirse', () => {
+    const html = renderPage(template, '/proyectos/revealless')
+    expect(html).toContain(
+      '<meta property="og:image" content="' + site.url + '/og/revealless-es.png" />',
+    )
+    expect(html).toContain('feed-silenciado-1910.jpg')
+    expect(html).not.toMatch(/<iframe|youtube(-nocookie)?\.com\/embed|ytimg|googlevideo/)
+  })
+
   it('el HTML prerenderizado sale con el conmutador en oscuro', () => {
     expect(renderPage(template, '/')).toContain('aria-label="Cambiar a modo claro"')
   })

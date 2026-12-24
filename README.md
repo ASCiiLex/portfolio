@@ -46,14 +46,15 @@ Archivos que hay que aportar en `public/`:
 
 - `public/img/foto.jpg`: foto de «Sobre mí» (se muestra a 132×164 px; mejor a 264×328 px o más).
 - `public/cv/CV_Alejandro_Sanchez_Cuetara_Full_Stack.pdf`: CV de los botones «Descargar CV».
-- Capturas: en `public/img/proyectos/<slug>/`, enlazadas desde el contenido con `src` (ver abajo).
+- Capturas: en `public/img/proyectos/<slug>/`, enlazadas desde el contenido con `image` (ver abajo).
 
 ## Añadir un caso de estudio
 
 1. Añade un objeto a `cases` en `es.ts` **y** en `en.ts`, con el mismo `slug` (el tipo `CaseStudy` dice qué campos lleva).
 2. Pon `published: true` para que salga en la portada y tenga ruta en `/proyectos/<slug>`. Con `false` queda preparado pero sin publicar, como Iris.
 3. Portada de la tarjeta e imagen para redes (opcionales): `card` es la ruta sin extensión de un `.webp` de 16:10 y su `.jpg` de respaldo (`/img/proyectos/<slug>/portada`), y `ogImage`, una PNG de 1200×630 por idioma (`/og/<slug>-<idioma>.png`). Las genera `npm run og` (ver «Portadas e imágenes Open Graph»). Sin `card`, la tarjeta muestra el marcador de `cover`; sin `ogImage`, se usa `public/og/default-<idioma>.png`.
-4. Capturas, solo dentro del caso: deja las imágenes en `public/img/proyectos/<slug>/` (nunca en `public/proyectos/`: una carpeta con el nombre de una página haría que Cloudflare la tratara como carpeta) y añade `src` en `cover` y en cada `shots`, por ejemplo `{ src: '/img/proyectos/revealless/feed.webp', alt: '…', caption: '…' }`. Sin `src` se pinta un marcador con el texto alternativo. Usa WebP o AVIF: la portada del caso va a 16:8 y las demás a 4:3, con unos 1600 px de ancho como máximo. En Madrid Hand, nunca datos de pacientes.
+4. Capturas, solo dentro del caso: añade el original a `CAPTURAS` en `scripts/capturas.py` y ejecútalo (`python3 scripts/capturas.py`, con Pillow); deja en `public/img/proyectos/<slug>/` un `<nombre>-<ancho>.webp` y su `.jpg` por cada ancho (640, 1280 y 1920 como máximo, sin ampliar nunca el original). Nunca en `public/proyectos/`: una carpeta con el nombre de una página haría que Cloudflare la tratara como carpeta. Registra la imagen en `images` de `src/content/site.ts` (ruta sin ancho ni extensión, anchos y alto al ancho mayor) y ponla en `image` de `cover` o de cada `shots`, con un `alt` descriptivo y `caption` en los dos idiomas. Se muestran a ancho completo y con su proporción, sin recortar, y se amplían al pulsarlas; sin `image` se pinta un marcador con el texto alternativo. Nunca como imagen Open Graph. En Madrid Hand, nunca datos de pacientes.
+5. Vídeo (opcional): `video` con el id de YouTube, un `title` accesible por idioma y una portada propia (`poster`, generada igual que las capturas a partir de la miniatura `i.ytimg.com/vi/<id>/maxresdefault.jpg`). Va en una sección propia tras la captura principal, tras una fachada: el reproductor de `youtube-nocookie.com` solo se carga al pulsar play, así que antes no hay peticiones a Google ni cookies. La política de privacidad debe mencionarlo.
    El build lo prerenderiza en los dos idiomas y lo añade al sitemap sin más pasos. El orden de `cases` es el de la portada y el de «Siguiente caso».
 
 ## Portadas e imágenes Open Graph

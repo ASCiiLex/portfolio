@@ -1,3 +1,4 @@
+import { images, videos } from './site'
 import type { Content } from './types'
 
 // Traducción provisional fiel al español, pendiente de revisión.
@@ -236,6 +237,7 @@ export const en: Content = {
     allProjects: 'All projects',
     meta: { role: 'Role', context: 'Context', stack: 'Stack', links: 'Links' },
     sections: {
+      video: 'Presentation video',
       problem: 'Problem',
       constraints: 'Context and constraints',
       decisions: 'Decisions and trade-offs',
@@ -244,6 +246,10 @@ export const en: Content = {
       next: 'What I would do next',
     },
     decision: { choice: 'What I chose', why: 'Why', cost: 'What I gave up' },
+    zoom: 'Enlarge image',
+    close: 'Close',
+    play: 'Play',
+    videoNote: 'Playing it loads the YouTube player (youtube-nocookie.com).',
     navLabel: 'Case studies',
     back: 'Back to projects',
     nextCase: 'Next case',
@@ -279,9 +285,19 @@ export const en: Content = {
         { label: 'revealless.es', href: 'https://revealless.es' },
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/RevealLess' },
       ],
-      cover: { alt: 'Main RevealLess screenshot: feed with a hidden spoiler' },
+      cover: {
+        alt: 'Three RevealLess users side by side: the first two see a post about Smaug’s death in The Hobbit in their feed; the third, who has not reached that part yet, has an empty feed.',
+        caption:
+          'The same post seen by three users: whoever has not reached that part yet does not see it.',
+        image: images.revealless.feed,
+      },
       card: '/img/proyectos/revealless/portada',
       ogImage: '/og/revealless-en.png',
+      video: {
+        id: videos.revealless,
+        title: 'RevealLess presentation video',
+        poster: images.revealless.poster,
+      },
       problem:
         'On social networks you cannot talk about a series without risking spoiling it for others, or having it spoiled for you.',
       constraints:
@@ -310,16 +326,27 @@ export const en: Content = {
       ],
       shots: [
         {
-          alt: 'RevealLess screenshot: progress by episode',
-          caption: 'Marking progress in a series by episode.',
+          alt: 'The Lord of the Rings (Films) page seen by three users at 33%, 66% and 100% progress: Frodo’s description goes from “Ring-bearer” to “Left the Fellowship” and to “Sailed to the Grey Havens”. The interface is in Spanish.',
+          caption:
+            'As you progress, even the character cards change: Frodo goes from “Ring-bearer” to “Sailed to the Grey Havens”.',
+          image: images.revealless.characters,
         },
         {
-          alt: 'RevealLess screenshot: post with an AI warning',
-          caption: 'A post tagged with its chapter, with an AI warning.',
+          alt: 'RevealLess post form: a comparison post between The Lord of the Rings and Star Wars, with the notice “Crossover: only people who have reached it in both works will see it”, a newly proposed topic and the part of each work it covers. The interface is in Spanish.',
+          caption:
+            'Posting with a spoiler boundary: the AI suggests it and, in a crossover, only people who have reached it in both works see it.',
+          image: images.revealless.publish,
         },
         {
-          alt: 'RevealLess screenshot: manga and anime',
-          caption: 'Isolation between continuities: manga and anime.',
+          alt: 'RevealLess feed with One Piece posts: one compares a manga panel with the same anime scene and shows the Arabasta saga and the Whisky Peak arc; others pit Usopp against Sogeking and Katakuri against King. The interface is in Spanish.',
+          caption:
+            'Linked continuities: a post comparing the One Piece manga and anime, with its saga and arc.',
+          image: images.revealless.continuities,
+        },
+        {
+          alt: 'One Piece (Anime) page seen by two users: at episode 313 Luffy’s bounty is 300,000,000 ฿ and at episode 72 it is 30,000,000 ฿, and Zoro and Nami show none yet. The interface is in Spanish.',
+          caption: 'One Piece character bounties change depending on the episode you are on.',
+          image: images.revealless.bounties,
         },
       ],
       result: 'Deployed to production and passed as a master’s thesis. Not yet open to the public.',
