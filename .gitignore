@@ -36,3 +36,6 @@ dist-server
 review
 *:Zone.Identifier
 .wrangler/
+
+# Perfiles temporales de Chrome que deja Lighthouse en WSL (ruta de Windows tomada como relativa)
+*lighthouse.*/
