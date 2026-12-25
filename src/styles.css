@@ -1279,7 +1279,9 @@ img.shot {
   margin-bottom: 18px;
 }
 .case__title {
-  font-size: clamp(44px, 6vw, 80px);
+  /* «SistemaInventario» es una sola palabra y no puede partirse: ocupa hasta 8,26 veces el tamaño de letra
+     (con el respaldo de Android) y el contenido mide 100vw - 40px. Por debajo de 419 px se reduce. */
+  font-size: min(clamp(44px, 6vw, 80px), 10.5vw);
   line-height: 1;
   letter-spacing: -0.035em;
 }
