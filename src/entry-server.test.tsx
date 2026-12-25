@@ -166,4 +166,18 @@ describe('fuentes', () => {
       expect(css).toMatch(new RegExp(`font-family: '${family} Fallback';[^}]+size-adjust:`))
     }
   })
+
+  it('las fuentes de texto tienen además un respaldo con Roboto, para Android, en regular y negrita', () => {
+    const css = read('./styles.css')
+    for (const family of ['Space Grotesk', 'Inter']) {
+      expect(css).toMatch(new RegExp(`'${family} Fallback',\\s+'${family} Fallback Roboto',`))
+      for (const weight of ['100 500', '600 900']) {
+        expect(css).toMatch(
+          new RegExp(
+            `font-family: '${family} Fallback Roboto';\\s+src: [^;]*local\\('Roboto'\\)[^}]+font-weight: ${weight};[^}]+size-adjust:`,
+          ),
+        )
+      }
+    }
+  })
 })

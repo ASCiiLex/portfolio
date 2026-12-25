@@ -41,6 +41,45 @@
   descent-override: 29.05%;
   line-gap-override: 0%;
 }
+/* En Android no hay Arial ni Liberation: esas caras no cargan y entra Roboto, ajustado igual (con
+   Roboto 3; los titulares, a 600, como los dibuja su versión variable). La negrita acaba en local('Roboto')
+   porque en los Android con Roboto variable no hay un archivo «Roboto Bold». */
+@font-face {
+  font-family: 'Inter Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  font-weight: 100 500;
+  size-adjust: 107.09%;
+  ascent-override: 90.46%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 600 900;
+  size-adjust: 107.85%;
+  ascent-override: 89.82%;
+  descent-override: 22.37%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Space Grotesk Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  font-weight: 100 500;
+  size-adjust: 108.52%;
+  ascent-override: 90.67%;
+  descent-override: 26.91%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Space Grotesk Fallback Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 600 900;
+  size-adjust: 107.55%;
+  ascent-override: 91.49%;
+  descent-override: 27.15%;
+  line-gap-override: 0%;
+}
 @font-face {
   font-family: 'JetBrains Mono Fallback';
   src:
@@ -90,8 +129,10 @@
   --tint-neutral-bg: light-dark(#eef1f7, #1c2026);
   --tint-neutral-fg: light-dark(#4a515b, #a3aab3);
 
-  --font-display: 'Space Grotesk Variable', 'Space Grotesk Fallback', system-ui, sans-serif;
-  --font-body: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  --font-display:
+    'Space Grotesk Variable', 'Space Grotesk Fallback', 'Space Grotesk Fallback Roboto', system-ui,
+    sans-serif;
+  --font-body: 'Inter Variable', 'Inter Fallback', 'Inter Fallback Roboto', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace;
 
   --radius: 10px;
