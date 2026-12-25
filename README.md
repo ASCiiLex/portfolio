@@ -22,16 +22,17 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-| Script              | Qué hace                                                                    |
-| ------------------- | --------------------------------------------------------------------------- |
-| `npm run dev`       | Servidor de desarrollo                                                      |
-| `npm run build`     | Typecheck, build y prerender de todas las rutas en `dist/`                  |
-| `npm run preview`   | Sirve `dist/` en local                                                      |
-| `npm run og`        | Regenera las portadas de las tarjetas y las imágenes Open Graph (ver abajo) |
-| `npm run typecheck` | Solo TypeScript                                                             |
-| `npm run lint`      | ESLint                                                                      |
-| `npm run format`    | Prettier                                                                    |
-| `npm test`          | Tests (portada, idioma, rutas, 404, formulario y prerender)                 |
+| Script               | Qué hace                                                                    |
+| -------------------- | --------------------------------------------------------------------------- |
+| `npm run dev`        | Servidor de desarrollo                                                      |
+| `npm run build`      | Typecheck, build y prerender de todas las rutas en `dist/`                  |
+| `npm run preview`    | Sirve `dist/` en local                                                      |
+| `npm run og`         | Regenera las portadas de las tarjetas y las imágenes Open Graph (ver abajo) |
+| `npm run lighthouse` | Lighthouse en producción, portada y RevealLess (ver «Lighthouse»)           |
+| `npm run typecheck`  | Solo TypeScript                                                             |
+| `npm run lint`       | ESLint                                                                      |
+| `npm run format`     | Prettier                                                                    |
+| `npm test`           | Tests (portada, idioma, rutas, 404, formulario y prerender)                 |
 
 ## Editar contenidos
 
@@ -102,6 +103,14 @@ El español está en la raíz y el inglés en `/en/` con las mismas rutas (`/en/
 - `sitemap.xml` (con `hreflang`) y `robots.txt`.
 
 En el navegador, React hidrata el HTML si es de esa misma ruta y, si no (la 404), pinta desde cero. Así no hay avisos de hidratación. No hace falta servidor en producción.
+
+## Lighthouse
+
+`npm run lighthouse` (`scripts/lighthouse.js`) pasa Lighthouse a la web publicada (`url` de `site.ts`), a la portada y al caso de RevealLess, en móvil y en escritorio, y muestra una tabla con las cuatro categorías, LCP, CLS y TBT. Necesita red y tarda alrededor de medio minuto.
+
+- Usa `lighthouse@13.9.1` con `npx` (lo descarga la primera vez) y el Chromium de Linux de Playwright como `CHROME_PATH`, sin interfaz. Si falta, `npx playwright install chromium`.
+- Los informes HTML y JSON quedan en una carpeta nueva del directorio temporal del sistema (`/tmp/portfolio-lighthouse-XXXXXX`); el script imprime su ruta.
+- En WSL, chrome-launcher crea el perfil temporal de Chrome con una ruta de Windows (`C:\Users\…\AppData\Local\lighthouse.XXXX`) que acaba como carpeta relativa al directorio actual. Por eso el script lanza Lighthouse desde una subcarpeta de esa carpeta temporal y la borra al terminar. Si alguna vez se lanza Lighthouse a mano desde el repo, `.gitignore` las ignora (`*lighthouse.*/`), pero hay que borrarlas.
 
 ## Despliegue
 
