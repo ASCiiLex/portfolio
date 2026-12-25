@@ -37,6 +37,9 @@ export interface Video {
 export interface ExtLink {
   label: string
   href: string
+  // Llamada principal del caso: se pinta como botón, con `note` debajo si la lleva.
+  primary?: boolean
+  note?: string
 }
 
 export interface Decision {

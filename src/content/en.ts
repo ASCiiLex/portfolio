@@ -368,13 +368,18 @@ export const en: Content = {
       year: '2026',
       summary: 'Inventory management with a dashboard, low-stock alerts and multi-user auditing.',
       tagline: 'Inventory management with a dashboard, alerts and auditing.',
-      chips: ['Django', 'Python', 'SQL'],
+      chips: ['Django', 'Python', 'PostgreSQL', 'HTMX', 'Docker'],
       tint: 'green',
       role: 'Own project',
       context: 'Master’s assignment turned into a product · 2026',
-      stack: ['Django', 'Python', 'SQL'],
+      stack: ['Django', 'Python', 'PostgreSQL', 'HTMX', 'Docker'],
       links: [
-        { label: 'Demo', href: 'https://sistemainventario.up.railway.app' },
+        {
+          label: 'Try the demo',
+          href: 'https://sistemainventario.up.railway.app',
+          primary: true,
+          note: 'No sign-up. If it hasn’t had visitors for a while, it may take a moment to start.',
+        },
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/SistemaInventario_Django' },
       ],
       // Portada de marca, decorativa: el nombre del caso ya está en el h1.
@@ -383,8 +388,7 @@ export const en: Content = {
       ogImage: '/og/sistema-inventario-en.png',
       problem:
         'A small business needs to know what stock it has, what it is worth and when to restock, without relying on spreadsheets.',
-      constraints:
-        'It started as a master’s assignment and has grown into a real product (around 432 commits).',
+      constraints: 'It started as a master’s assignment and has grown into a real product.',
       decisions: [
         {
           choice: 'Server-side rendering with Django instead of an SPA',
@@ -394,12 +398,22 @@ export const en: Content = {
         {
           choice: 'Low-stock alerts and inventory value on the dashboard',
           why: 'What matters to the business, at a glance.',
-          cost: P,
+          cost: 'Alerts have to be worked out on every stock change without slowing the app down.',
         },
         {
           choice: 'Multi-user with permissions and an audit log',
           why: 'Knowing who changed what.',
           cost: 'More work on models and tests.',
+        },
+        {
+          choice: 'Locks and unique keys on every stock movement',
+          why: 'So that two people at once, or a double click, can’t throw the inventory off.',
+          cost: 'More complexity, and concurrency tests.',
+        },
+        {
+          choice: 'A test company for every demo visitor',
+          why: 'Nobody sees or breaks anyone else’s data.',
+          cost: 'The data loading had to be rebuilt: from 2,524 queries down to 46.',
         },
       ],
       shots: [
@@ -420,9 +434,12 @@ export const en: Content = {
         },
       ],
       result:
-        'Deployed; audit export and CSV import for production are in progress. [pending: figures]',
-      metrics: [],
-      next: P,
+        'Deployed, with a public demo and no sign-up. It includes orders, transfers between warehouses, CSV import and an audit log.',
+      metrics: [
+        { value: '181', label: 'automated tests' },
+        { value: '46', label: 'queries to create a full demo, down from 2,524' },
+      ],
+      next: 'Export the audit log, per-user notification preferences and bulk product editing.',
     },
     {
       slug: 'madrid-hand',

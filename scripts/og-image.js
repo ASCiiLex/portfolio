@@ -146,7 +146,7 @@ const COVERS = {
   'sistema-inventario': {
     bg: '#15291F',
     foot: '#9FDCBC',
-    content: `<div class="type"><div class="name">Sistema<span>Inventario</span></div><small>Django · Python · SQL</small></div>`,
+    content: `<div class="type"><div class="name">Sistema<span>Inventario</span></div><small>Django · Python · PostgreSQL · HTMX · Docker</small></div>`,
     size: { card: 82, og: 96, head: 131 },
   },
 }

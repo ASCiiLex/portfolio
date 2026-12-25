@@ -17,9 +17,9 @@ function renderAt(path: string) {
   )
 }
 
-// Ya no queda un caso publicado sin capturas: se le quitan a SistemaInventario mientras dura la prueba.
-function withoutShots(run: () => void) {
-  const c = es.cases.find((x) => x.slug === 'sistema-inventario')!
+// Ya no queda un caso publicado sin capturas: se le quitan a uno mientras dura la prueba.
+function withoutShots(slug: string, run: () => void) {
+  const c = es.cases.find((x) => x.slug === slug)!
   const saved = c.shots
   c.shots = saved.map(({ alt, caption }) => ({ alt, caption }))
   try {
@@ -242,6 +242,43 @@ describe('cabecera de los casos', () => {
   })
 })
 
+describe('ficha de SistemaInventario', () => {
+  it.each([
+    [
+      '/proyectos/sistema-inventario',
+      'Probar la demo',
+      'Sin registro. Si lleva un rato sin visitas, puede tardar en arrancar.',
+    ],
+    [
+      '/en/proyectos/sistema-inventario',
+      'Try the demo',
+      'No sign-up. If it hasn’t had visitors for a while, it may take a moment to start.',
+    ],
+  ])(
+    'en %s, «%s» es el botón principal, a la raíz de la demo, con su aviso debajo',
+    (path, label, note) => {
+      const { container } = renderAt(path)
+      const demo = screen.getByRole('link', { name: new RegExp(`^${label}`) })
+      expect(demo).toHaveAttribute('href', 'https://sistemainventario.up.railway.app')
+      expect(demo).toHaveClass('btn', 'btn--primary')
+      expect(container.querySelector('.case__links-note')).toHaveTextContent(note)
+      // GitHub sigue siendo un enlace normal.
+      expect(screen.getByRole('link', { name: /^GitHub/ })).not.toHaveClass('btn')
+    },
+  )
+
+  it('muestra el stack completo, las cinco decisiones, las cifras y qué haría después', () => {
+    const { container } = renderAt('/proyectos/sistema-inventario')
+    expect(screen.getByText('Django · Python · PostgreSQL · HTMX · Docker')).toBeInTheDocument()
+    expect(container.querySelectorAll('.decision')).toHaveLength(5)
+    expect([...container.querySelectorAll('.metrics li')].map((m) => m.textContent)).toEqual([
+      '181tests automáticos',
+      '46consultas para crear una demo completa, antes 2.524',
+    ])
+    expect(screen.getByRole('heading', { level: 2, name: /Qué haría después/ })).toBeInTheDocument()
+  })
+})
+
 describe('galería de capturas', () => {
   const captions = [
     'Al avanzar en la obra cambian hasta las fichas de personaje: Frodo pasa de «Portador del Anillo» a «Partió a los Puertos Grises».',
@@ -455,7 +492,7 @@ describe('galería de capturas', () => {
   })
 
   it('un caso sin capturas reales no tiene galería, solo su cabecera de marca', () => {
-    withoutShots(() => {
+    withoutShots('sistema-inventario', () => {
       const { container } = renderAt('/proyectos/sistema-inventario')
       expect(container.querySelector('.gallery')).toBeNull()
       expect(container.querySelector('.shot:not(.shot--image)')).toBeNull()
@@ -647,8 +684,8 @@ describe('datos pendientes', () => {
   })
 
   it('sin capturas reales no hay sección de capturas, y sin contenido tampoco «Qué haría después»; el resto se renumera', () => {
-    withoutShots(() => {
-      renderAt('/proyectos/sistema-inventario')
+    withoutShots('madrid-hand', () => {
+      renderAt('/proyectos/madrid-hand')
       const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
       expect(headings).toEqual([
         '01Problema',
@@ -656,13 +693,13 @@ describe('datos pendientes', () => {
         '03Decisiones y trade-offs',
         '04Resultado',
       ])
-      expect(screen.getByText(/^Desplegado; en marcha/)).toHaveTextContent(/producción\.$/)
+      expect(screen.getByText(/^Las citas llegan/)).toHaveTextContent(/promoción\.$/)
     })
   })
 
   it('las secciones alternan el fondo aunque falte alguna', () => {
-    withoutShots(() => {
-      const { container } = renderAt('/proyectos/sistema-inventario')
+    withoutShots('madrid-hand', () => {
+      const { container } = renderAt('/proyectos/madrid-hand')
       const alt = [...container.querySelectorAll('section.section')].map((s) =>
         s.classList.contains('section--alt'),
       )
@@ -676,22 +713,23 @@ describe('datos pendientes', () => {
   })
 
   it('a una decisión sin coste solo le falta esa línea', () => {
-    const { container } = renderAt('/proyectos/sistema-inventario')
+    const { container } = renderAt('/proyectos/madrid-hand')
     const decisions = [...container.querySelectorAll('.decision')]
-    expect(decisions).toHaveLength(3)
+    expect(decisions).toHaveLength(4)
     expect(decisions.map((d) => d.textContent?.includes('Qué sacrifiqué'))).toEqual([
       true,
-      false,
       true,
+      false,
+      false,
     ])
   })
 
   it('los datos pendientes siguen en el contenido para reaparecer al rellenarlos', () => {
     for (const t of [es, en]) {
-      const si = t.cases.find((c) => c.slug === 'sistema-inventario')
-      expect(si?.shots).toHaveLength(3)
-      expect(si?.next).toMatch(PENDING)
-      expect(si?.decisions[1]?.cost).toMatch(PENDING)
+      const mh = t.cases.find((c) => c.slug === 'madrid-hand')
+      expect(mh?.next).toMatch(PENDING)
+      expect(mh?.decisions[2]?.cost).toMatch(PENDING)
+      expect(mh?.decisions[3]?.cost).toMatch(PENDING)
     }
   })
 })

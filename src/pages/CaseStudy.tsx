@@ -159,10 +159,21 @@ function CaseView({ c, n, next }: { c: Case; n: number; next: Case }) {
               <dt>{cs.meta.links}</dt>
               <dd className="case__links">
                 {c.links.map((l) => (
-                  <a key={l.href} href={l.href}>
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    className={l.primary ? 'btn btn--primary' : undefined}
+                  >
                     {l.label} ↗
                   </a>
                 ))}
+                {c.links
+                  .filter((l) => l.note)
+                  .map((l) => (
+                    <p key={l.href} className="case__links-note">
+                      {l.note}
+                    </p>
+                  ))}
               </dd>
             </div>
           )}

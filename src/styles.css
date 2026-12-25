@@ -1319,9 +1319,23 @@ img.shot {
   flex-wrap: wrap;
   gap: 4px 16px;
 }
+.case__links {
+  align-items: center;
+}
 .case__links a {
   font-weight: 600;
   min-height: 24px;
+}
+.case__links .btn {
+  min-height: 44px;
+  padding: 0 18px;
+}
+.case__links-note {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
 }
 .case__cover {
   padding-bottom: 72px;

@@ -368,13 +368,18 @@ export const es: Content = {
       summary:
         'Gestión de inventario con dashboard, alertas de stock bajo y auditoría multiusuario.',
       tagline: 'Gestión de inventario con dashboard, alertas y auditoría.',
-      chips: ['Django', 'Python', 'SQL'],
+      chips: ['Django', 'Python', 'PostgreSQL', 'HTMX', 'Docker'],
       tint: 'green',
       role: 'Proyecto propio',
       context: 'Entrega del máster convertida en producto · 2026',
-      stack: ['Django', 'Python', 'SQL'],
+      stack: ['Django', 'Python', 'PostgreSQL', 'HTMX', 'Docker'],
       links: [
-        { label: 'Demo', href: 'https://sistemainventario.up.railway.app' },
+        {
+          label: 'Probar la demo',
+          href: 'https://sistemainventario.up.railway.app',
+          primary: true,
+          note: 'Sin registro. Si lleva un rato sin visitas, puede tardar en arrancar.',
+        },
         { label: 'GitHub', href: 'https://github.com/ASCiiLex/SistemaInventario_Django' },
       ],
       // Portada de marca, decorativa: el nombre del caso ya está en el h1.
@@ -383,8 +388,7 @@ export const es: Content = {
       ogImage: '/og/sistema-inventario-es.png',
       problem:
         'Un pequeño negocio necesita saber qué stock tiene, cuánto vale y cuándo reponer, sin depender de hojas de cálculo.',
-      constraints:
-        'Empezó como entrega del máster y ha evolucionado hacia un producto real (unos 432 commits).',
+      constraints: 'Empezó como entrega del máster y ha evolucionado hacia un producto real.',
       decisions: [
         {
           choice: 'Renderizado en servidor con Django en vez de una SPA',
@@ -394,12 +398,22 @@ export const es: Content = {
         {
           choice: 'Alertas de stock bajo y valor del inventario en el dashboard',
           why: 'Lo que importa al negocio, a primera vista.',
-          cost: P,
+          cost: 'Hay que calcular los avisos con cada cambio de stock sin frenar la aplicación.',
         },
         {
           choice: 'Multiusuario con permisos y registro de auditoría',
           why: 'Saber quién cambió qué.',
           cost: 'Más trabajo en modelos y tests.',
+        },
+        {
+          choice: 'Bloqueos y claves únicas en cada movimiento de stock',
+          why: 'Que dos personas a la vez, o un doble clic, no descuadren el inventario.',
+          cost: 'Más complejidad y tests de concurrencia.',
+        },
+        {
+          choice: 'Una empresa de prueba para cada visitante de la demo',
+          why: 'Nadie ve ni estropea los datos de otro.',
+          cost: 'Hubo que rehacer la carga de datos: de 2.524 consultas a 46.',
         },
       ],
       shots: [
@@ -422,9 +436,12 @@ export const es: Content = {
         },
       ],
       result:
-        'Desplegado; en marcha la exportación de auditoría y la importación CSV para producción. [pendiente: cifras]',
-      metrics: [],
-      next: P,
+        'Desplegado, con demo pública sin registro. Incluye pedidos, transferencias entre almacenes, importación CSV y auditoría.',
+      metrics: [
+        { value: '181', label: 'tests automáticos' },
+        { value: '46', label: 'consultas para crear una demo completa, antes 2.524' },
+      ],
+      next: 'Exportar la auditoría, preferencias de notificación por usuario y edición masiva de productos.',
     },
     {
       slug: 'madrid-hand',
