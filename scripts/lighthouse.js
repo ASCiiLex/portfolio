@@ -1,6 +1,6 @@
-// Lighthouse en producción: portada y caso de RevealLess, en móvil y escritorio.
+// Lighthouse en producción (u otra URL base) para la portada y el caso de RevealLess, en móvil y escritorio.
 // Usa el Chromium de Linux de Playwright (CHROME_PATH) y deja informes y temporales fuera del repo.
-// Se ejecuta a mano: npm run lighthouse
+// Se ejecuta a mano: npm run lighthouse [-- <url base>], p. ej. -- http://localhost:4173 con npm run preview
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -11,6 +11,7 @@ import { site } from '../src/content/site.ts'
 
 // La de devDependencies, por ruta absoluta: se lanza desde fuera del repo.
 const LIGHTHOUSE = fileURLToPath(new URL('../node_modules/.bin/lighthouse', import.meta.url))
+const BASE = (process.argv[2] ?? site.url).replace(/\/$/, '')
 const PAGES = [
   ['portada', '/'],
   ['revealless', '/proyectos/revealless'],
@@ -40,7 +41,7 @@ try {
     for (const form of FORMS) {
       const base = join(run, `${name}-${form}`)
       const args = [
-        site.url + path,
+        BASE + path,
         '--quiet',
         '--chrome-flags=--headless=new',
         '--output=json',
@@ -71,5 +72,5 @@ try {
 }
 
 console.table(rows)
-console.log(`Informes HTML y JSON en ${run}`)
+console.log(`${BASE} · informes HTML y JSON en ${run}`)
 if (failed) process.exit(1)

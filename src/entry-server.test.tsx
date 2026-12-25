@@ -1,4 +1,6 @@
 // @vitest-environment node
+/// <reference types="node" />
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { site } from './content/site'
 import { NOT_FOUND, outputFile, outputPaths, renderPage } from './entry-server'
@@ -135,5 +137,33 @@ describe('prerender', () => {
     expect(outputFile('/proyectos/revealless')).toBe('proyectos/revealless.html')
     expect(outputFile('/en/privacidad')).toBe('en/privacidad.html')
     expect(outputFile(NOT_FOUND)).toBe('404.html')
+  })
+})
+
+describe('fuentes', () => {
+  // Del disco: Vitest vacía las importaciones de CSS, también con ?raw.
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+
+  it('index.html precarga fuentes de Fontsource que existen, como font/woff2 con crossorigin', () => {
+    const preloads = [...read('../index.html').matchAll(/<link\s+rel="preload"[^>]*>/g)].map(
+      ([tag]) => tag,
+    )
+    expect(preloads).toHaveLength(2)
+    for (const tag of preloads) {
+      const href = tag.match(/href="([^"]+)"/)![1]
+      expect(href).toMatch(/^\/node_modules\/@fontsource-variable\/.+-latin-wght-normal\.woff2$/)
+      expect(existsSync(new URL(`..${href}`, import.meta.url)), href).toBe(true)
+      expect(tag).toContain('as="font"')
+      expect(tag).toContain('type="font/woff2"')
+      expect(tag).toContain('crossorigin')
+    }
+  })
+
+  it('cada fuente web tiene detrás su respaldo ajustado, declarado con @font-face', () => {
+    const css = read('./styles.css')
+    for (const family of ['Space Grotesk', 'Inter', 'JetBrains Mono']) {
+      expect(css).toMatch(new RegExp(`'${family} Variable', '${family} Fallback',`))
+      expect(css).toMatch(new RegExp(`font-family: '${family} Fallback';[^}]+size-adjust:`))
+    }
   })
 })

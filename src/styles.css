@@ -1,3 +1,56 @@
+/* Respaldo mientras llegan las fuentes web: Arial y Courier New (Liberation en Linux, con las mismas
+   métricas) ajustadas al ancho medio y a la altura de cada fuente con el texto de la portada, para que
+   el cambio de fuente no mueva nada. Regular hasta 500 y negrita desde 600, que tienen anchos distintos. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  font-weight: 100 500;
+  size-adjust: 105.82%;
+  ascent-override: 91.55%;
+  descent-override: 22.79%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  font-weight: 600 900;
+  size-adjust: 100.95%;
+  ascent-override: 95.96%;
+  descent-override: 23.89%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  font-weight: 100 500;
+  size-adjust: 107.05%;
+  ascent-override: 91.92%;
+  descent-override: 27.28%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  font-weight: 600 900;
+  size-adjust: 100.52%;
+  ascent-override: 97.89%;
+  descent-override: 29.05%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src:
+    local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono'), local('LiberationMono');
+  size-adjust: 100%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 /* Tokens del prototipo. light-dark() deriva el modo oscuro de cada token.
    Oscuro por defecto, sin seguir prefers-color-scheme; claro solo si el visitante lo elige. */
 :root {
@@ -37,9 +90,9 @@
   --tint-neutral-bg: light-dark(#eef1f7, #1c2026);
   --tint-neutral-fg: light-dark(#4a515b, #a3aab3);
 
-  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
-  --font-body: 'Inter Variable', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk Fallback', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace;
 
   --radius: 10px;
   --header-h: 68px;

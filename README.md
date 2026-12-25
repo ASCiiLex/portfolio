@@ -9,7 +9,7 @@ Web personal y portfolio: portada con proyectos, trayectoria y un formulario «�
 - Prerender en el build: un HTML por ruta e idioma con su contenido y su `<head>` (título, descripción, Open Graph, canonical y hreflang)
 - i18n sin dependencias: el idioma sale de la URL (`src/i18n.ts`, `src/routes.ts`) y los contenidos están tipados por idioma
 - CSS plano con variables (`src/styles.css`): el modo oscuro sale de los mismos tokens con `light-dark()`. Es el tema por defecto, sin seguir el del sistema; el claro solo se activa con el conmutador y se guarda en `localStorage`
-- Fuentes autoalojadas con Fontsource: Space Grotesk, Inter y JetBrains Mono
+- Fuentes autoalojadas con Fontsource: Space Grotesk, Inter y JetBrains Mono. `index.html` precarga el subconjunto latino de Inter y Space Grotesk, y `src/styles.css` declara una fuente de respaldo por familia (Arial, o Courier New en la monoespaciada; Liberation en Linux, con las mismas métricas) con `size-adjust` y `ascent`/`descent-override`, en regular y en negrita. Así, mientras llegan las fuentes web, el texto ocupa lo mismo y el cambio no desplaza nada (CLS 0). Los valores salen de las métricas de cada fuente, ponderadas con el texto de la portada; si se cambia de fuente, hay que recalcularlos
 - Formulario con [Formspree](https://formspree.io)
 - Vitest + Testing Library, ESLint + Prettier; Playwright (solo en desarrollo) para las imágenes Open Graph
 
@@ -106,7 +106,7 @@ En el navegador, React hidrata el HTML si es de esa misma ruta y, si no (la 404)
 
 ## Lighthouse
 
-`npm run lighthouse` (`scripts/lighthouse.js`) pasa Lighthouse a la web publicada (`url` de `site.ts`), a la portada y al caso de RevealLess, en móvil y en escritorio, y muestra una tabla con las cuatro categorías, LCP, CLS y TBT. Necesita red y tarda alrededor de medio minuto.
+`npm run lighthouse` (`scripts/lighthouse.js`) pasa Lighthouse a la web publicada (`url` de `site.ts`), o a otra URL base con `npm run lighthouse -- http://localhost:4173` (por ejemplo, contra `npm run preview` antes de publicar), a la portada y al caso de RevealLess, en móvil y en escritorio, y muestra una tabla con las cuatro categorías, LCP, CLS y TBT. Necesita red y tarda alrededor de medio minuto.
 
 - Usa el Lighthouse de `devDependencies` (versión exacta, 13.9.1) y el Chromium de Linux de Playwright como `CHROME_PATH`, sin interfaz. Si falta, `npx playwright install chromium`.
 - Los informes HTML y JSON quedan en una carpeta nueva del directorio temporal del sistema (`/tmp/portfolio-lighthouse-XXXXXX`); el script imprime su ruta.
