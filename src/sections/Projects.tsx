@@ -11,11 +11,11 @@ export function Projects() {
   const p = t.projects
 
   return (
-    <section id="proyectos" className="section section--alt" aria-labelledby="h-proyectos">
+    <section id="proyectos" className="section" aria-labelledby="h-proyectos">
       <div className="container">
         <div className="section__head section__head--split">
           <div>
-            <Eyebrow n={1}>{t.ui.sections.proyectos}</Eyebrow>
+            <Eyebrow n={2}>{t.ui.sections.proyectos}</Eyebrow>
             <h2 id="h-proyectos">{p.title}</h2>
           </div>
           <p className="section__aside">{p.aside}</p>
@@ -24,23 +24,26 @@ export function Projects() {
         <div className="cards">
           {publishedCases(t).map((c) => (
             <article key={c.slug} className="card">
-              {c.card ? (
-                // Decorativa: el nombre del caso ya está en el h3.
-                <picture>
-                  <source srcSet={`${c.card}.webp`} type="image/webp" />
-                  <img
-                    className="card__cover"
-                    src={`${c.card}.jpg`}
-                    alt=""
-                    width={800}
-                    height={500}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-              ) : (
-                <Shot shot={c.cover} tint={c.tint} ratio="16 / 10" />
-              )}
+              {/* Atajo con el ratón: el enlace accesible es «Ver caso de estudio». */}
+              <Link to={to(`/proyectos/${c.slug}`)} tabIndex={-1} aria-hidden="true">
+                {c.card ? (
+                  // Decorativa: el nombre del caso ya está en el h3.
+                  <picture>
+                    <source srcSet={`${c.card}.webp`} type="image/webp" />
+                    <img
+                      className="card__cover"
+                      src={`${c.card}.jpg`}
+                      alt=""
+                      width={800}
+                      height={500}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                ) : (
+                  <Shot shot={c.cover} tint={c.tint} ratio="16 / 10" />
+                )}
+              </Link>
               <div className="card__body">
                 <p className="mono card__meta">
                   <span>{c.tag}</span>

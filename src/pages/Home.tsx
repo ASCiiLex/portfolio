@@ -17,8 +17,8 @@ export function Home() {
         dangerouslySetInnerHTML={{ __html: toJsonLd(personJsonLd(t.seo.jobTitle)) }}
       />
       <Hero />
-      <Projects />
       <About />
+      <Projects />
       <Timeline />
       <Need />
       <Contact />

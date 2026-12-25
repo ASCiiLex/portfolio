@@ -7,7 +7,7 @@ export function About() {
   const a = t.about
 
   return (
-    <section id="sobre-mi" className="section" aria-labelledby="h-sobre">
+    <section id="sobre-mi" className="section section--alt" aria-labelledby="h-sobre">
       <div className="container about">
         <div className="about__text">
           <div className="about__head">
@@ -21,7 +21,7 @@ export function About() {
               decoding="async"
             />
             <div>
-              <Eyebrow n={2}>{t.ui.sections['sobre-mi']}</Eyebrow>
+              <Eyebrow n={1}>{t.ui.sections['sobre-mi']}</Eyebrow>
               <h2 id="h-sobre">{a.title}</h2>
             </div>
           </div>

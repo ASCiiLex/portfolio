@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { en } from './content/en'
 import { es } from './content/es'
-import { site } from './content/site'
+import { SECTION_IDS, site } from './content/site'
 import { filled } from './pending'
 import { basePath, langOf, localize, pagePaths } from './routes'
 
@@ -63,6 +63,28 @@ describe('portada', () => {
       expect(p.querySelector('img')).toHaveAttribute('alt', '')
     }
     expect(container.querySelector('.card .shot')).toBeNull()
+  })
+
+  it('la portada de cada tarjeta enlaza a su caso sin duplicar el enlace accesible', () => {
+    const { container } = renderAt('/')
+    const covers = [...container.querySelectorAll('.card > a')]
+    expect(covers.map((a) => a.getAttribute('href'))).toEqual([
+      '/proyectos/revealless',
+      '/proyectos/sistema-inventario',
+      '/proyectos/madrid-hand',
+    ])
+    for (const a of covers) {
+      expect(a).toHaveAttribute('tabindex', '-1')
+      expect(a).toHaveAttribute('aria-hidden', 'true')
+      expect(a.querySelector('picture')).not.toBeNull()
+    }
+  })
+
+  it('el sobre mí va antes que los casos, en la página y en el menú', () => {
+    const { container } = renderAt('/')
+    const ids = [...container.querySelectorAll('main section[id]')].map((s) => s.id)
+    expect(ids.indexOf('sobre-mi')).toBeLessThan(ids.indexOf('proyectos'))
+    expect(SECTION_IDS.slice(0, 2)).toEqual(['sobre-mi', 'proyectos'])
   })
 })
 

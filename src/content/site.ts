@@ -15,8 +15,8 @@ export const site = {
 
 // Orden de las secciones de la portada: su id es el ancla.
 export const SECTION_IDS = [
-  'proyectos',
   'sobre-mi',
+  'proyectos',
   'trayectoria',
   'que-necesitas',
   'contacto',
