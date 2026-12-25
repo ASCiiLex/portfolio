@@ -436,7 +436,7 @@ export const en: Content = {
       result:
         'Deployed, with a public demo and no sign-up. It includes orders, transfers between warehouses, CSV import and an audit log.',
       metrics: [
-        { value: '181', label: 'automated tests' },
+        { value: 'Over 180', label: 'automated tests' },
         { value: '46', label: 'queries to create a full demo, down from 2,524' },
       ],
       next: 'Export the audit log, per-user notification preferences and bulk product editing.',

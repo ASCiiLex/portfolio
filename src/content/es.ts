@@ -438,7 +438,7 @@ export const es: Content = {
       result:
         'Desplegado, con demo pública sin registro. Incluye pedidos, transferencias entre almacenes, importación CSV y auditoría.',
       metrics: [
-        { value: '181', label: 'tests automáticos' },
+        { value: 'Más de 180', label: 'tests automáticos' },
         { value: '46', label: 'consultas para crear una demo completa, antes 2.524' },
       ],
       next: 'Exportar la auditoría, preferencias de notificación por usuario y edición masiva de productos.',

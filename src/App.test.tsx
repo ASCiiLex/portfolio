@@ -272,7 +272,7 @@ describe('ficha de SistemaInventario', () => {
     expect(screen.getByText('Django · Python · PostgreSQL · HTMX · Docker')).toBeInTheDocument()
     expect(container.querySelectorAll('.decision')).toHaveLength(5)
     expect([...container.querySelectorAll('.metrics li')].map((m) => m.textContent)).toEqual([
-      '181tests automáticos',
+      'Más de 180tests automáticos',
       '46consultas para crear una demo completa, antes 2.524',
     ])
     expect(screen.getByRole('heading', { level: 2, name: /Qué haría después/ })).toBeInTheDocument()
