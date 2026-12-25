@@ -108,7 +108,7 @@ En el navegador, React hidrata el HTML si es de esa misma ruta y, si no (la 404)
 
 `npm run lighthouse` (`scripts/lighthouse.js`) pasa Lighthouse a la web publicada (`url` de `site.ts`), a la portada y al caso de RevealLess, en móvil y en escritorio, y muestra una tabla con las cuatro categorías, LCP, CLS y TBT. Necesita red y tarda alrededor de medio minuto.
 
-- Usa `lighthouse@13.9.1` con `npx` (lo descarga la primera vez) y el Chromium de Linux de Playwright como `CHROME_PATH`, sin interfaz. Si falta, `npx playwright install chromium`.
+- Usa el Lighthouse de `devDependencies` (versión exacta, 13.9.1) y el Chromium de Linux de Playwright como `CHROME_PATH`, sin interfaz. Si falta, `npx playwright install chromium`.
 - Los informes HTML y JSON quedan en una carpeta nueva del directorio temporal del sistema (`/tmp/portfolio-lighthouse-XXXXXX`); el script imprime su ruta.
 - En WSL, chrome-launcher crea el perfil temporal de Chrome con una ruta de Windows (`C:\Users\…\AppData\Local\lighthouse.XXXX`) que acaba como carpeta relativa al directorio actual. Por eso el script lanza Lighthouse desde una subcarpeta de esa carpeta temporal y la borra al terminar. Si alguna vez se lanza Lighthouse a mano desde el repo, `.gitignore` las ignora (`*lighthouse.*/`), pero hay que borrarlas.
 

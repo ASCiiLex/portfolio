@@ -5,11 +5,12 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { site } from '../src/content/site.ts'
 
-// Misma versión que se ha usado hasta ahora; npx la descarga si no está en caché.
-const LIGHTHOUSE = 'lighthouse@13.9.1'
+// La de devDependencies, por ruta absoluta: se lanza desde fuera del repo.
+const LIGHTHOUSE = fileURLToPath(new URL('../node_modules/.bin/lighthouse', import.meta.url))
 const PAGES = [
   ['portada', '/'],
   ['revealless', '/proyectos/revealless'],
@@ -39,8 +40,6 @@ try {
     for (const form of FORMS) {
       const base = join(run, `${name}-${form}`)
       const args = [
-        '--yes',
-        LIGHTHOUSE,
         site.url + path,
         '--quiet',
         '--chrome-flags=--headless=new',
@@ -49,7 +48,7 @@ try {
         `--output-path=${base}`,
         ...(form === 'desktop' ? ['--preset=desktop'] : []),
       ]
-      const r = spawnSync('npx', args, { cwd, env: { ...process.env, CHROME_PATH: chrome } })
+      const r = spawnSync(LIGHTHOUSE, args, { cwd, env: { ...process.env, CHROME_PATH: chrome } })
       if (r.status !== 0) {
         failed = true
         console.error(`Falló ${name} (${form}):\n${r.stderr}`)
