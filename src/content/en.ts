@@ -235,6 +235,7 @@ export const en: Content = {
   caseStudy: {
     kicker: 'Case study',
     allProjects: 'All projects',
+    allProjectsShort: 'Projects',
     meta: { role: 'Role', context: 'Context', stack: 'Stack', links: 'Links' },
     sections: {
       problem: 'Problem',

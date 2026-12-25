@@ -427,6 +427,9 @@ h2 {
   font-size: 15px;
   color: var(--ink);
 }
+.header__back-short {
+  display: none;
+}
 .header__nav a:hover,
 .header__back:hover {
   color: var(--accent);
@@ -518,6 +521,18 @@ h2 {
   }
   .header__back {
     flex: 1 1 auto;
+  }
+  /* «Todos los proyectos» no cabe a 375 px junto al idioma y el tema: se ve «Proyectos». */
+  .header__back-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .header__back-short {
+    display: inline;
   }
 }
 

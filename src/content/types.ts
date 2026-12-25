@@ -173,6 +173,8 @@ export interface Content {
   caseStudy: {
     kicker: string
     allProjects: string
+    // Versión corta para la cabecera en móvil, contenida en allProjects (el nombre accesible).
+    allProjectsShort: string
     meta: { role: string; context: string; stack: string; links: string }
     sections: {
       problem: string

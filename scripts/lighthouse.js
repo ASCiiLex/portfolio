@@ -1,4 +1,4 @@
-// Lighthouse en producción (u otra URL base) para la portada y el caso de RevealLess, en móvil y escritorio.
+// Lighthouse en producción (u otra URL base) para la portada y los tres casos, en móvil y escritorio.
 // Usa el Chromium de Linux de Playwright (CHROME_PATH) y deja informes y temporales fuera del repo.
 // Se ejecuta a mano: npm run lighthouse [-- <url base>], p. ej. -- http://localhost:4173 con npm run preview
 import { spawnSync } from 'node:child_process'
@@ -15,6 +15,8 @@ const BASE = (process.argv[2] ?? site.url).replace(/\/$/, '')
 const PAGES = [
   ['portada', '/'],
   ['revealless', '/proyectos/revealless'],
+  ['sistema-inventario', '/proyectos/sistema-inventario'],
+  ['madrid-hand', '/proyectos/madrid-hand'],
 ]
 const FORMS = ['mobile', 'desktop']
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']

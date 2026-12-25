@@ -199,6 +199,22 @@ describe('caso de RevealLess: vídeo principal', () => {
 })
 
 describe('cabecera de los casos', () => {
+  it.each([
+    ['/proyectos/revealless', 'Todos los proyectos', 'Proyectos'],
+    ['/en/proyectos/revealless', 'All projects', 'Projects'],
+  ])(
+    'en %s, la vuelta se llama «%s» y en móvil muestra «%s», que forma parte del nombre',
+    (path, name, short) => {
+      const { container } = renderAt(path)
+      const back = screen.getByRole('link', { name })
+      expect(back).toHaveAttribute('href', expect.stringMatching(/#proyectos$/))
+      const visible = container.querySelector('.header__back-short') as HTMLElement
+      expect(visible).toHaveTextContent(short)
+      expect(visible).toHaveAttribute('aria-hidden', 'true')
+      expect(name.toLowerCase()).toContain(short.toLowerCase())
+    },
+  )
+
   it.each(['madrid-hand', 'sistema-inventario'])(
     'sin vídeo, %s lleva su portada de marca a 16:8, decorativa y con prioridad',
     (slug) => {

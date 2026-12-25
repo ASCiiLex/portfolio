@@ -1,5 +1,5 @@
 // Escribe en dist/ un HTML por ruta e idioma, la 404, el sitemap y robots.txt.
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -23,5 +23,12 @@ for (const url of outputPaths()) {
 await write(join(dist, 'sitemap.xml'), sitemapXml())
 await write(join(dist, 'robots.txt'), robotsTxt())
 await rm(server, { recursive: true })
+
+// Las fuentes van con font-display: optional (plugin de vite.config.ts): con swap volverían los saltos.
+for (const f of (await readdir(join(dist, 'assets'))).filter((f) => f.endsWith('.css'))) {
+  if (/font-display:\s*swap/.test(await readFile(join(dist, 'assets', f), 'utf8'))) {
+    throw new Error(`${f} lleva font-display: swap`)
+  }
+}
 
 console.log(`Prerender: ${outputPaths().length} páginas, sitemap.xml y robots.txt`)

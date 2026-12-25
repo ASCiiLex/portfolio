@@ -148,7 +148,7 @@ describe('fuentes', () => {
     const preloads = [...read('../index.html').matchAll(/<link\s+rel="preload"[^>]*>/g)].map(
       ([tag]) => tag,
     )
-    expect(preloads).toHaveLength(2)
+    expect(preloads).toHaveLength(3)
     for (const tag of preloads) {
       const href = tag.match(/href="([^"]+)"/)![1]
       expect(href).toMatch(/^\/node_modules\/@fontsource-variable\/.+-latin-wght-normal\.woff2$/)

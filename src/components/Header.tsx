@@ -104,7 +104,11 @@ export function Header({ home }: { home: boolean }) {
         ) : (
           <Link to={to('/#proyectos')} className="header__back">
             <ArrowLeft />
-            {t.caseStudy.allProjects}
+            {/* En pantallas pequeñas se ve la corta; la larga sigue siendo el nombre del enlace. */}
+            <span className="header__back-long">{t.caseStudy.allProjects}</span>
+            <span className="header__back-short" aria-hidden="true">
+              {t.caseStudy.allProjectsShort}
+            </span>
           </Link>
         )}
 
