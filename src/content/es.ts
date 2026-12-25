@@ -402,9 +402,23 @@ export const es: Content = {
         },
       ],
       shots: [
-        { alt: 'Captura 1 de SistemaInventario', caption: P },
-        { alt: 'Captura 2 de SistemaInventario', caption: P },
-        { alt: 'Captura 3 de SistemaInventario', caption: P },
+        {
+          alt: 'Dashboard de SistemaInventario a 1440 px con la empresa ficticia «Ferretería Demo»: indicadores de 1288 unidades en stock, 5161,65 € de valor del inventario, 2 pedidos pendientes y 0 productos en riesgo; un gráfico de barras con el stock por categoría (Electricidad, Fijación, Herramientas y Pintura) y la tabla de productos bajo mínimo, como una bombilla LED E27 con 8 unidades en Tienda Centro frente a un mínimo de 20.',
+          caption:
+            'Panel principal: valor del inventario, stock por categoría y productos bajo mínimo.',
+          image: images.sistemaInventario.dashboard,
+        },
+        {
+          alt: 'Lista de notificaciones de SistemaInventario filtrada por stock bajo: cinco avisos nuevos con prioridad «Warning», como «Stock bajo en Almacén Central: Pintura plástica blanca 15 L» o «Stock bajo en Almacén Norte: Taladro percutor 750 W», cada uno con su producto, su fecha y un botón para marcarlo como leído.',
+          caption: 'Alertas de stock bajo para reponer antes de quedarse sin existencias.',
+          image: images.sistemaInventario.alerts,
+        },
+        {
+          alt: 'Registro de auditoría de SistemaInventario con 308 registros y filtros por fechas, usuario, acción y modelo: cada fila muestra la fecha, el usuario de demo, la acción (Create o Update), el modelo (StockTransfer, StockMovement o StockItem) y los cambios campo a campo, como la cantidad de un artículo que pasa de 39 a 8.',
+          caption:
+            'Registro de auditoría: quién cambió qué y cuándo, con más de 300 movimientos de demo.',
+          image: images.sistemaInventario.audit,
+        },
       ],
       result:
         'Desplegado; en marcha la exportación de auditoría y la importación CSV para producción. [pendiente: cifras]',

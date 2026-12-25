@@ -25,6 +25,10 @@ CAPTURAS = [
     ('madridhand/tratamientos-1440.png', 'madrid-hand', 'tratamientos'),
     ('madridhand/pedir-cita-1440.png', 'madrid-hand', 'pedir-cita'),
     ('madridhand/inicio-390.png', 'madrid-hand', 'inicio-movil'),
+    # Demo local con datos ficticios, recortadas a 1440 × 900 con la barra de la demo visible.
+    ('sistemainventario/dashboard-1440.png', 'sistema-inventario', 'dashboard'),
+    ('sistemainventario/alertas-stock-bajo-1440.png', 'sistema-inventario', 'alertas-stock-bajo'),
+    ('sistemainventario/auditoria-1440.png', 'sistema-inventario', 'auditoria'),
 ]
 
 

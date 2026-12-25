@@ -47,6 +47,9 @@ export const images = {
     head: img('madrid-hand', 'cabecera', [800, 1600], 800),
   },
   sistemaInventario: {
+    dashboard: img('sistema-inventario', 'dashboard', [320, 640, 1280, 1440], 900),
+    alerts: img('sistema-inventario', 'alertas-stock-bajo', [320, 640, 1280, 1440], 900),
+    audit: img('sistema-inventario', 'auditoria', [320, 640, 1280, 1440], 900),
     head: img('sistema-inventario', 'cabecera', [800, 1600], 800),
   },
 }

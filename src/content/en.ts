@@ -402,9 +402,21 @@ export const en: Content = {
         },
       ],
       shots: [
-        { alt: 'SistemaInventario screenshot 1', caption: P },
-        { alt: 'SistemaInventario screenshot 2', caption: P },
-        { alt: 'SistemaInventario screenshot 3', caption: P },
+        {
+          alt: 'SistemaInventario dashboard at 1440 px for the fictitious company “Ferretería Demo”: indicators for 1,288 units in stock, an inventory value of €5,161.65, 2 pending orders and 0 products at risk; a bar chart of stock by category (electrical, fixings, tools and paint) and the table of products below minimum, such as an E27 LED bulb with 8 units at the town-centre shop against a minimum of 20. The app is in Spanish.',
+          caption: 'Main dashboard: inventory value, stock by category and products below minimum.',
+          image: images.sistemaInventario.dashboard,
+        },
+        {
+          alt: 'SistemaInventario notification list filtered by low stock: five new alerts with “Warning” priority, such as low stock of 15 L white emulsion paint at the central warehouse or of a 750 W hammer drill at the north warehouse, each with its product, date and a button to mark it as read. The app is in Spanish.',
+          caption: 'Low-stock alerts to restock before running out.',
+          image: images.sistemaInventario.alerts,
+        },
+        {
+          alt: 'SistemaInventario audit log with 308 entries and filters by date, user, action and model: each row shows the date, the demo user, the action (Create or Update), the model (StockTransfer, StockMovement or StockItem) and the field-by-field changes, such as an item’s quantity going from 39 to 8. The app is in Spanish.',
+          caption: 'Audit log: who changed what and when, with over 300 demo entries.',
+          image: images.sistemaInventario.audit,
+        },
       ],
       result:
         'Deployed; audit export and CSV import for production are in progress. [pending: figures]',

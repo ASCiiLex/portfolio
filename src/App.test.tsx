@@ -17,6 +17,18 @@ function renderAt(path: string) {
   )
 }
 
+// Ya no queda un caso publicado sin capturas: se le quitan a SistemaInventario mientras dura la prueba.
+function withoutShots(run: () => void) {
+  const c = es.cases.find((x) => x.slug === 'sistema-inventario')!
+  const saved = c.shots
+  c.shots = saved.map(({ alt, caption }) => ({ alt, caption }))
+  try {
+    run()
+  } finally {
+    c.shots = saved
+  }
+}
+
 const langLink = (name: 'ES' | 'EN') => screen.getByRole('link', { name })
 
 const headline = () => screen.getByRole('heading', { level: 1 })
@@ -394,14 +406,48 @@ describe('galería de capturas', () => {
     expect(screen.getByRole('heading', { name: /Problema/ })).toHaveTextContent('01Problema')
   })
 
-  it('un caso sin capturas reales no tiene galería, solo su cabecera de marca', () => {
-    const { container } = renderAt('/proyectos/sistema-inventario')
-    expect(container.querySelector('.gallery')).toBeNull()
-    expect(container.querySelector('.shot:not(.shot--image)')).toBeNull()
-    expect(container.querySelector('.case__cover img')?.getAttribute('src')).toMatch(
-      /sistema-inventario\/cabecera-1600\.jpg$/,
+  it('SistemaInventario lleva sus tres capturas de la demo, con pies en ES y en EN', async () => {
+    const user = userEvent.setup()
+    const { container, unmount } = renderAt('/proyectos/sistema-inventario')
+    expect(counter(container)).toBe('1 / 3')
+    expect(caption(container)).toBe(
+      'Panel principal: valor del inventario, stock por categoría y productos bajo mínimo.',
     )
-    expect(container.querySelector('.video')).toBeNull()
+    const view = () => gallery(container).querySelector('.gallery__view img') as HTMLElement
+    expect(view()).toHaveAttribute('src', '/img/proyectos/sistema-inventario/dashboard-1440.jpg')
+    expect(view()).toHaveAttribute('width', '1440')
+    expect(view()).toHaveAttribute('height', '900')
+    expect(view().getAttribute('alt')).toMatch(/^Dashboard de SistemaInventario/)
+    await user.click(screen.getByRole('button', { name: /^Ver imagen 2/ }))
+    expect(caption(container)).toBe(
+      'Alertas de stock bajo para reponer antes de quedarse sin existencias.',
+    )
+    await user.click(screen.getByRole('button', { name: /^Ver imagen 3/ }))
+    expect(caption(container)).toBe(
+      'Registro de auditoría: quién cambió qué y cuándo, con más de 300 movimientos de demo.',
+    )
+    expect(view()).toHaveAttribute('src', '/img/proyectos/sistema-inventario/auditoria-1440.jpg')
+    unmount()
+
+    const en = renderAt(localize('/proyectos/sistema-inventario', 'en'))
+    expect(caption(en.container)).toBe(
+      'Main dashboard: inventory value, stock by category and products below minimum.',
+    )
+    expect(gallery(en.container).querySelector('.gallery__view img')?.getAttribute('alt')).toMatch(
+      /^SistemaInventario dashboard at 1440 px/,
+    )
+  })
+
+  it('un caso sin capturas reales no tiene galería, solo su cabecera de marca', () => {
+    withoutShots(() => {
+      const { container } = renderAt('/proyectos/sistema-inventario')
+      expect(container.querySelector('.gallery')).toBeNull()
+      expect(container.querySelector('.shot:not(.shot--image)')).toBeNull()
+      expect(container.querySelector('.case__cover img')?.getAttribute('src')).toMatch(
+        /sistema-inventario\/cabecera-1600\.jpg$/,
+      )
+      expect(container.querySelector('.video')).toBeNull()
+    })
   })
 })
 
@@ -585,23 +631,27 @@ describe('datos pendientes', () => {
   })
 
   it('sin capturas reales no hay sección de capturas, y sin contenido tampoco «Qué haría después»; el resto se renumera', () => {
-    renderAt('/proyectos/sistema-inventario')
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(headings).toEqual([
-      '01Problema',
-      '02Contexto y restricciones',
-      '03Decisiones y trade-offs',
-      '04Resultado',
-    ])
-    expect(screen.getByText(/^Desplegado; en marcha/)).toHaveTextContent(/producción\.$/)
+    withoutShots(() => {
+      renderAt('/proyectos/sistema-inventario')
+      const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+      expect(headings).toEqual([
+        '01Problema',
+        '02Contexto y restricciones',
+        '03Decisiones y trade-offs',
+        '04Resultado',
+      ])
+      expect(screen.getByText(/^Desplegado; en marcha/)).toHaveTextContent(/producción\.$/)
+    })
   })
 
   it('las secciones alternan el fondo aunque falte alguna', () => {
-    const { container } = renderAt('/proyectos/sistema-inventario')
-    const alt = [...container.querySelectorAll('section.section')].map((s) =>
-      s.classList.contains('section--alt'),
-    )
-    expect(alt).toEqual([true, false, true])
+    withoutShots(() => {
+      const { container } = renderAt('/proyectos/sistema-inventario')
+      const alt = [...container.querySelectorAll('section.section')].map((s) =>
+        s.classList.contains('section--alt'),
+      )
+      expect(alt).toEqual([true, false, true])
+    })
   })
 
   it('con capturas reales la galería se mantiene', () => {
