@@ -1,7 +1,7 @@
 // Genera, en el tema oscuro de la web:
-// - public/og/default-{es,en}.png: Open Graph por defecto (1200×630);
+// - public/og/default-{es,en}.png: Open Graph por defecto (1200×630 a doble densidad: 2400×1260);
 // - public/img/proyectos/<slug>/portada.{webp,jpg}: portada de marca de cada tarjeta (16:10);
-// - public/og/<slug>-{es,en}.png: la misma portada como Open Graph de cada caso;
+// - public/og/<slug>-{es,en}.png: la misma portada como Open Graph de cada caso (también 2400×1260);
 // - public/img/proyectos/<slug>/cabecera-{800,1600}.{webp,jpg}: la misma portada en la cabecera del caso
 //   (16:8), solo en los casos con `size.head`: los que no tienen vídeo, que ahí tiene preferencia.
 // Los logos salen de brand-src/, que no se sube al repositorio ni entra en el build.
@@ -60,6 +60,8 @@ const defaultHtml = ({ before, accent, after }) => `<!doctype html>
 
 const browser = await chromium.launch()
 const page = await browser.newPage()
+// Los Open Graph, a doble densidad: LinkedIn los recomprime y a 1×, el texto y los logos se emborronan.
+const hd = await browser.newPage({ deviceScaleFactor: 2 })
 
 // Logo recortado a su contenido visible; `recolor` cambia cada píxel opaco según su canal verde.
 const logo = (src, recolor) =>
@@ -122,6 +124,7 @@ const madridHand = await logo(await dataUrl(join(brand, 'IMAGOTIPO VERTICAL.png'
 // Cada portada: fondo, color del pie del Open Graph, contenido a su tamaño natural (logo recortado
 // o texto a 100 px) y tamaño en la tarjeta, en el Open Graph y en la cabecera de 1600×800 (ancho en px
 // del logo, o cuerpo del texto). En la cabecera, el de la tarjeta por 1,6: la misma proporción con el alto.
+// En el Open Graph, lo más grande que cabe: LinkedIn lo enseña a ≈550 px de ancho.
 // `anchor` es la altura del contenido que va en la línea común: en los logos, el centro de una franja de
 // filas (`band`: 0 la de arriba, 1 la segunda…) o del hueco entre dos franjas (`gap`: 0, entre la 0 y la 1);
 // en el texto, el centro del nombre.
@@ -131,7 +134,7 @@ const COVERS = {
     foot: '#A9B4C8',
     content: `<img src="${revealless}">`,
     anchor: { band: 0 },
-    size: { card: 500, og: 560 },
+    size: { card: 500, og: 800 },
   },
   // Franjas: isotipo, «Madrid Hand» y «SURGERY CENTER». La línea cruza entre el isotipo y el nombre,
   // que cae casi en el centro del logo: así no queda descolgado hacia arriba.
@@ -147,7 +150,7 @@ const COVERS = {
     bg: '#15291F',
     foot: '#9FDCBC',
     content: `<div class="type"><div class="name">Sistema<span>Inventario</span></div><small>Django · Python · PostgreSQL · HTMX · Docker</small></div>`,
-    size: { card: 82, og: 96, head: 131 },
+    size: { card: 82, og: 120, head: 131 },
   },
 }
 
@@ -169,17 +172,17 @@ const coverHtml = (
   .type small { display: block; font-family: Mono; font-size: 0.27em; font-weight: 400;
     letter-spacing: 0; color: #9FDCBC; }
   .foot { position: absolute; left: 64px; right: 64px; bottom: 48px; display: flex;
-    justify-content: space-between; font-family: Mono; font-size: 22px; color: ${foot}; }
+    justify-content: space-between; font-family: Mono; font-size: 26px; color: ${foot}; }
 </style></head><body>
   <div id="wrap"><div id="c">${content}</div></div>
   ${og ? `<div class="foot"><span>alejandro.sánchez.cuétara</span><span>${label}</span></div>` : ''}
 </body></html>`
 
-const shoot = async (html, w, h, opts) => {
-  await page.setViewportSize({ width: w, height: h })
-  await page.setContent(html)
-  await page.evaluate(() => document.fonts.ready)
-  return page.screenshot(opts)
+const shoot = async (html, w, h, opts, p = page) => {
+  await p.setViewportSize({ width: w, height: h })
+  await p.setContent(html)
+  await p.evaluate(() => document.fonts.ready)
+  return p.screenshot(opts)
 }
 
 // Chromium codifica WebP desde un canvas; JPEG y PNG salen directamente de la captura.
@@ -200,7 +203,7 @@ const toWebp = (png, quality) =>
 
 await mkdir(out, { recursive: true })
 for (const [lang, text] of Object.entries(LANGS)) {
-  await shoot(defaultHtml(text), 1200, 630, { path: join(out, `default-${lang}.png`) })
+  await shoot(defaultHtml(text), 1200, 630, { path: join(out, `default-${lang}.png`) }, hd)
 }
 
 // Tamaño natural de cada contenido y altura de su ancla, medidos con zoom 1. En el texto, el nombre va de
@@ -306,7 +309,7 @@ for (const [slug, cover] of Object.entries(COVERS)) {
   }
   for (const [lang, { label }] of Object.entries(LANGS)) {
     const og = coverHtml(cover, { w: 1200, h: 630, og: true, label, ...ogLayout[slug] })
-    await shoot(og, 1200, 630, { path: join(out, `${slug}-${lang}.png`) })
+    await shoot(og, 1200, 630, { path: join(out, `${slug}-${lang}.png`) }, hd)
   }
   const { w, h, anchor, bands } = natural[slug]
   const { zoom, top: y } = cardLayout[slug]

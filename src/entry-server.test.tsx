@@ -68,6 +68,19 @@ describe('prerender', () => {
     }
   })
 
+  it('cada Open Graph mide lo que declaran og:image:width y og:image:height, y pesa menos de 5 MB', () => {
+    const html = renderPage(template, '/')
+    const declared = ['width', 'height'].map(
+      (k) => html.match(new RegExp(`og:image:${k}" content="(\\d+)"`))?.[1],
+    )
+    for (const f of inPublic.filter((f) => f.startsWith('/public/og/'))) {
+      const png = readFileSync(`.${f}`)
+      // Ancho y alto van en la cabecera IHDR, en los bytes 16 a 23.
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)].map(String), f).toEqual(declared)
+      expect(png.length, f).toBeLessThan(5 * 1024 * 1024)
+    }
+  })
+
   it('cada captura y portada de vídeo tiene en public/ su WebP y su JPEG en cada ancho', () => {
     for (const lang of LANGS) {
       for (const c of publishedCases(contents[lang])) {

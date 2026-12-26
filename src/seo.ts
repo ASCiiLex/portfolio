@@ -63,8 +63,8 @@ export function headTags(m: PageMeta): string {
     meta('property', 'og:title', m.title),
     meta('property', 'og:description', m.description),
     meta('property', 'og:image', absolute(m.image)),
-    meta('property', 'og:image:width', '1200'),
-    meta('property', 'og:image:height', '630'),
+    meta('property', 'og:image:width', '2400'),
+    meta('property', 'og:image:height', '1260'),
     meta('name', 'twitter:card', 'summary_large_image'),
   ]
   return tags.join('\n    ')
