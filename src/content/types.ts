@@ -72,8 +72,6 @@ export interface CaseStudy {
   // Portada de marca de la tarjeta (16:10): ruta sin extensión de un .webp y su .jpg de respaldo en public/.
   // Sin ella, la tarjeta muestra el marcador de `cover`.
   card?: string
-  // Imagen Open Graph propia (1200×630 a doble densidad, 2400×1260, en public/); sin ella, la de por defecto.
-  ogImage?: string
   video?: Video
   problem: string
   constraints: string

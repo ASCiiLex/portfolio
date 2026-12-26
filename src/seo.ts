@@ -1,3 +1,4 @@
+import og from './content/og.json'
 import { site } from './content/site'
 import type { Lang, Seo } from './content/types'
 import { basePath, contents, langOf, LANGS, localize, pagePaths, publishedCases } from './routes'
@@ -23,7 +24,7 @@ export function pageMeta(pathname: string): PageMeta {
     ...seo,
     lang,
     path: localize(base, lang),
-    image: image ?? `/og/default-${lang}.png`,
+    image: image ?? og[`default-${lang}` as const],
     indexable: true,
   })
 
@@ -32,7 +33,11 @@ export function pageMeta(pathname: string): PageMeta {
   const slug = base.match(/^\/proyectos\/([^/]+)$/)?.[1]
   const c = publishedCases(t).find((x) => x.slug === slug)
   if (c)
-    return page({ title: `${c.name} · ${t.seo.caseSuffix}`, description: c.tagline }, c.ogImage)
+    return page(
+      { title: `${c.name} · ${t.seo.caseSuffix}`, description: c.tagline },
+      // Ruta con hash, de `npm run og`; un caso sin imagen propia usa la de por defecto.
+      (og as Record<string, string | undefined>)[`${c.slug}-${lang}`],
+    )
   return { ...page(t.seo.notFound), path: pathname, indexable: false }
 }
 

@@ -287,7 +287,6 @@ export const es: Content = {
       ],
       cover: { alt: 'Captura principal de RevealLess: feed con un spoiler oculto' },
       card: '/img/proyectos/revealless/portada',
-      ogImage: '/og/revealless-es.png',
       video: {
         id: videos.revealless,
         title: 'Vídeo de presentación de RevealLess',
@@ -385,7 +384,6 @@ export const es: Content = {
       // Portada de marca, decorativa: el nombre del caso ya está en el h1.
       cover: { alt: '', image: images.sistemaInventario.head },
       card: '/img/proyectos/sistema-inventario/portada',
-      ogImage: '/og/sistema-inventario-es.png',
       problem:
         'Un pequeño negocio necesita saber qué stock tiene, cuánto vale y cuándo reponer, sin depender de hojas de cálculo.',
       constraints: 'Empezó como entrega del máster y ha evolucionado hacia un producto real.',
@@ -470,7 +468,6 @@ export const es: Content = {
       // Portada de marca, decorativa: el nombre del caso ya está en el h1.
       cover: { alt: '', image: images.madridHand.head },
       card: '/img/proyectos/madrid-hand/portada',
-      ogImage: '/og/madrid-hand-es.png',
       problem:
         'La clínica necesitaba presencia online y una forma de captar pacientes sin depender del teléfono.',
       constraints:

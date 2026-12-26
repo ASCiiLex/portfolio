@@ -1,7 +1,9 @@
 // @vitest-environment node
 /// <reference types="node" />
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import og from './content/og.json'
 import { site } from './content/site'
 import { NOT_FOUND, outputFile, outputPaths, renderPage } from './entry-server'
 import { contents, LANGS, publishedCases } from './routes'
@@ -20,7 +22,7 @@ describe('prerender', () => {
       `<link rel="alternate" hreflang="en" href="${site.url}/en/proyectos/revealless" />`,
     )
     expect(html).toContain(
-      `<meta property="og:image" content="${site.url}/og/revealless-es.png" />`,
+      `<meta property="og:image" content="${site.url}${og['revealless-es']}" />`,
     )
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />')
     // El contenido va renderizado, no solo las etiquetas.
@@ -32,13 +34,13 @@ describe('prerender', () => {
     const html = renderPage(template, '/en/proyectos/revealless')
     expect(html).toContain('<html lang="en">')
     expect(html).toContain('<title>RevealLess · Case study · Alejandro Sánchez Cuétara</title>')
-    expect(html).toContain(`content="${site.url}/og/revealless-en.png"`)
+    expect(html).toContain(`content="${site.url}${og['revealless-en']}"`)
     expect(html).toContain(`<meta property="og:locale" content="en_GB" />`)
   })
 
   it('las páginas sin imagen propia usan la Open Graph por defecto de su idioma', () => {
     expect(renderPage(template, '/en/privacidad')).toContain(
-      `content="${site.url}/og/default-en.png"`,
+      `content="${site.url}${og['default-en']}"`,
     )
   })
 
@@ -59,13 +61,28 @@ describe('prerender', () => {
   })
 
   it('cada caso publicado tiene en public/ su portada (WebP y JPEG) y su Open Graph por idioma', () => {
+    const paths: Record<string, string | undefined> = og
     for (const lang of LANGS) {
       for (const c of publishedCases(contents[lang])) {
-        const files = [`${c.card}.webp`, `${c.card}.jpg`, c.ogImage]
+        const files = [`${c.card}.webp`, `${c.card}.jpg`, paths[`${c.slug}-${lang}`]]
         for (const f of files) expect(inPublic, f).toContain(`/public${f}`)
-        expect(c.ogImage).toBe(`/og/${c.slug}-${lang}.png`)
       }
     }
+  })
+
+  it('cada Open Graph lleva en el nombre el hash de su contenido, y en public/og no sobra ninguna', () => {
+    // Si la imagen cambia sin cambiar el nombre, LinkedIn seguiría enseñando la de su caché.
+    for (const [name, path] of Object.entries(og)) {
+      const hash = createHash('sha256')
+        .update(readFileSync(`./public${path}`))
+        .digest('hex')
+      expect(path).toBe(`/og/${name}.${hash.slice(0, 8)}.png`)
+    }
+    expect(inPublic.filter((f) => f.startsWith('/public/og/')).sort()).toEqual(
+      Object.values(og)
+        .map((p) => `/public${p}`)
+        .sort(),
+    )
   })
 
   it('cada Open Graph mide lo que declaran og:image:width y og:image:height, y pesa menos de 5 MB', () => {
@@ -100,7 +117,7 @@ describe('prerender', () => {
   it('el caso de RevealLess no usa una captura como Open Graph ni carga YouTube al servirse', () => {
     const html = renderPage(template, '/proyectos/revealless')
     expect(html).toContain(
-      '<meta property="og:image" content="' + site.url + '/og/revealless-es.png" />',
+      '<meta property="og:image" content="' + site.url + og['revealless-es'] + '" />',
     )
     expect(html).toContain('video-portada-1280.jpg')
     expect(html).toContain('fichas-personaje-1871.jpg')

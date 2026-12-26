@@ -290,7 +290,6 @@ export const en: Content = {
       ],
       cover: { alt: 'Main RevealLess screenshot: feed with a hidden spoiler' },
       card: '/img/proyectos/revealless/portada',
-      ogImage: '/og/revealless-en.png',
       video: {
         id: videos.revealless,
         title: 'RevealLess presentation video',
@@ -385,7 +384,6 @@ export const en: Content = {
       // Portada de marca, decorativa: el nombre del caso ya está en el h1.
       cover: { alt: '', image: images.sistemaInventario.head },
       card: '/img/proyectos/sistema-inventario/portada',
-      ogImage: '/og/sistema-inventario-en.png',
       problem:
         'A small business needs to know what stock it has, what it is worth and when to restock, without relying on spreadsheets.',
       constraints: 'It started as a master’s assignment and has grown into a real product.',
@@ -467,7 +465,6 @@ export const en: Content = {
       // Portada de marca, decorativa: el nombre del caso ya está en el h1.
       cover: { alt: '', image: images.madridHand.head },
       card: '/img/proyectos/madrid-hand/portada',
-      ogImage: '/og/madrid-hand-en.png',
       problem:
         'The clinic needed an online presence and a way to attract patients without relying on the phone.',
       constraints:

@@ -1,12 +1,14 @@
 // Genera, en el tema oscuro de la web:
-// - public/og/default-{es,en}.png: Open Graph por defecto (1200×630 a doble densidad: 2400×1260);
+// - public/og/default-{es,en}.<hash>.png: Open Graph por defecto (1200×630 a doble densidad: 2400×1260);
 // - public/img/proyectos/<slug>/portada.{webp,jpg}: portada de marca de cada tarjeta (16:10);
-// - public/og/<slug>-{es,en}.png: la misma portada como Open Graph de cada caso (también 2400×1260);
+// - public/og/<slug>-{es,en}.<hash>.png: la misma portada como Open Graph de cada caso (también 2400×1260);
+// - src/content/og.json: la ruta con hash de cada Open Graph, la que usa og:image;
 // - public/img/proyectos/<slug>/cabecera-{800,1600}.{webp,jpg}: la misma portada en la cabecera del caso
 //   (16:8), solo en los casos con `size.head`: los que no tienen vídeo, que ahí tiene preferencia.
 // Los logos salen de brand-src/, que no se sube al repositorio ni entra en el build.
 // Se ejecuta a mano: npm run og
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
@@ -201,9 +203,20 @@ const toWebp = (png, quality) =>
     { b64: png.toString('base64'), quality },
   )
 
+// El hash del contenido va en el nombre: LinkedIn y demás guardan la imagen en caché por URL,
+// así que cada cambio de imagen tiene que cambiar también su URL.
+const ogPaths = {}
+const writeOg = async (name, png) => {
+  const file = `${name}.${createHash('sha256').update(png).digest('hex').slice(0, 8)}.png`
+  await writeFile(join(out, file), png)
+  ogPaths[name] = `/og/${file}`
+}
+
+// Fuera las de la ejecución anterior: con otro hash ya no las enlaza nadie.
+await rm(out, { recursive: true, force: true })
 await mkdir(out, { recursive: true })
 for (const [lang, text] of Object.entries(LANGS)) {
-  await shoot(defaultHtml(text), 1200, 630, { path: join(out, `default-${lang}.png`) }, hd)
+  await writeOg(`default-${lang}`, await shoot(defaultHtml(text), 1200, 630, {}, hd))
 }
 
 // Tamaño natural de cada contenido y altura de su ancla, medidos con zoom 1. En el texto, el nombre va de
@@ -309,7 +322,7 @@ for (const [slug, cover] of Object.entries(COVERS)) {
   }
   for (const [lang, { label }] of Object.entries(LANGS)) {
     const og = coverHtml(cover, { w: 1200, h: 630, og: true, label, ...ogLayout[slug] })
-    await shoot(og, 1200, 630, { path: join(out, `${slug}-${lang}.png`) }, hd)
+    await writeOg(`${slug}-${lang}`, await shoot(og, 1200, 630, {}, hd))
   }
   const { w, h, anchor, bands } = natural[slug]
   const { zoom, top: y } = cardLayout[slug]
@@ -321,6 +334,7 @@ for (const [slug, cover] of Object.entries(COVERS)) {
 }
 
 await browser.close()
+await writeFile(join(root, 'src', 'content', 'og.json'), `${JSON.stringify(ogPaths, null, 2)}\n`)
 const n = Object.keys(COVERS).length
 console.log(
   `Imágenes: ${Object.keys(LANGS).length} OG por defecto, ${n} portadas y ${n * 2} OG de casos`,
