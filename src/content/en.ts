@@ -1,4 +1,4 @@
-import { images, videos } from './site'
+import { images, site, videos } from './site'
 import type { Content } from './types'
 
 // Traducción provisional fiel al español, pendiente de revisión.
@@ -259,7 +259,67 @@ export const en: Content = {
   },
   privacy: {
     title: 'Privacy policy',
-    body: [P],
+    updated: 'Last updated: December 2026',
+    sections: [
+      {
+        title: 'Who handles your data',
+        body: [`Alejandro Sánchez Cuétara, who runs this website. Contact: ${site.email}.`],
+      },
+      {
+        title: 'What data I collect',
+        body: [
+          'Only what you send through the “What do you need?” form: your name, email, company (if you give it), the type of enquiry, the timeline and your message.',
+        ],
+      },
+      {
+        title: 'What I use it for',
+        body: [
+          'To reply to you and, depending on what you choose, to consider a job offer or prepare a proposal for your project. I don’t use it to send you advertising, and I don’t share it with anyone for commercial purposes.',
+        ],
+      },
+      {
+        title: 'Legal basis',
+        body: [
+          'Your consent, which you give by ticking the box before sending, and taking pre-contractual steps when you ask me for a proposal.',
+        ],
+      },
+      {
+        title: 'How long I keep it',
+        body: [
+          'As long as needed to deal with your enquiry. If we don’t end up working together, I delete it no later than 12 months after our last contact. If we do work together, I will keep it for as long as the law requires.',
+        ],
+      },
+      {
+        title: 'Who else is involved',
+        body: [
+          'To run the website I use these providers, which process the data only on my behalf:',
+          [
+            'Formspree (USA): receives the form and forwards it to me by email.',
+            'Google (Gmail): where I receive and keep the messages.',
+            'Cloudflare: hosts the website and, to serve and protect it, processes technical data such as your IP address.',
+          ],
+          'Some of them are outside the European Economic Area. In those cases, transfers are made with the safeguards provided for in the GDPR, such as the European Commission’s standard contractual clauses or the EU-US Data Privacy Framework.',
+        ],
+      },
+      {
+        title: 'YouTube videos',
+        body: [
+          'Videos use privacy-enhanced mode, and nothing is loaded from YouTube until you click to play them. When you do, Google may use cookies under its own privacy policy.',
+        ],
+      },
+      {
+        title: 'Cookies',
+        body: [
+          'This website does not use its own cookies or any analytics tools. It only stores in your browser the language and theme (light or dark) you choose, to remember them on your next visit.',
+        ],
+      },
+      {
+        title: 'Your rights',
+        body: [
+          `You can ask to access, correct or delete your data, object to or restrict its processing, request its portability or withdraw your consent at any time. Write to me at ${site.email}. If you think I haven’t handled your request properly, you can lodge a complaint with the Spanish Data Protection Agency (aepd.es).`,
+        ],
+      },
+    ],
     back: 'Back to home',
   },
   notFound: {

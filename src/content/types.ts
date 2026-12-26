@@ -197,7 +197,13 @@ export interface Content {
     back: string
     nextCase: string
   }
-  privacy: { title: string; body: string[]; back: string }
+  privacy: {
+    title: string
+    updated: string
+    // Cada bloque es un párrafo o, si es una lista de textos, una lista.
+    sections: { title: string; body: (string | string[])[] }[]
+    back: string
+  }
   notFound: { kicker: string; title: string; text: string; cta: string }
   cases: CaseStudy[]
 }

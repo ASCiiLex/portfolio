@@ -622,6 +622,74 @@ describe('formulario «¿Qué necesitas?»', () => {
   })
 })
 
+describe('política de privacidad', () => {
+  it('la casilla del formulario enlaza a la política en cada idioma', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderAt('/')
+    const es = within(screen.getByRole('form', { name: 'Cuéntame tu caso' }))
+    expect(es.getByRole('link', { name: 'política de privacidad' })).toHaveAttribute(
+      'href',
+      '/privacidad',
+    )
+    unmount()
+
+    renderAt('/en/')
+    const en = within(screen.getByRole('form', { name: 'Tell me about your case' }))
+    await user.click(en.getByRole('link', { name: 'privacy policy' }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Privacy policy')
+  })
+
+  it.each([
+    ['/privacidad', es],
+    ['/en/privacidad', en],
+  ] as const)(
+    '%s tiene sus secciones, la lista de proveedores y los enlaces de contacto',
+    (url, t) => {
+      renderAt(url)
+      const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+      expect(titles).toEqual(t.privacy.sections.map((s) => s.title))
+      expect(t.privacy.sections).toHaveLength(es.privacy.sections.length)
+      expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(3)
+      const mail = screen.getAllByRole('link', { name: site.email })
+      expect(mail).toHaveLength(2)
+      for (const a of mail) expect(a).toHaveAttribute('href', `mailto:${site.email}`)
+      expect(screen.getByRole('link', { name: 'aepd.es' })).toHaveAttribute(
+        'href',
+        'https://www.aepd.es',
+      )
+    },
+  )
+
+  it('el formulario envía solo los campos que enumera la política', async () => {
+    // Si cambia esta lista, hay que cambiar también «Qué datos recojo» en es.ts y en.ts.
+    const user = userEvent.setup()
+    vi.stubEnv('VITE_FORM_ENDPOINT_EMPLEO', 'https://example.test/empleo')
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    renderAt('/')
+    await user.type(screen.getByLabelText(/Nombre/), 'Ana')
+    await user.type(screen.getByLabelText(/^Email/), 'ana@empresa.com')
+    await user.type(screen.getByLabelText(/Cuéntame el caso/), 'Busco backend.')
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: 'Enviar mi caso' }))
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit
+    expect(Object.keys(JSON.parse(init.body as string)).sort()).toEqual(
+      ['_subject', 'company', 'email', 'message', 'name', 'need', 'timeline'].sort(),
+    )
+  })
+
+  it('la web no pone cookies y solo guarda en localStorage el tema y el idioma', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+    await user.click(screen.getByRole('button', { name: 'Cambiar a modo claro' }))
+    await user.click(langLink('EN'))
+    expect(Object.keys(localStorage).sort()).toEqual(['lang', 'theme'])
+    expect(document.cookie).toBe('')
+    delete document.documentElement.dataset.theme
+  })
+})
+
 describe('nombre y SEO', () => {
   const jsonLd = () =>
     JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}')

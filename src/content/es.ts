@@ -1,4 +1,4 @@
-import { images, videos } from './site'
+import { images, site, videos } from './site'
 import type { Content } from './types'
 
 const P = '[pendiente]'
@@ -258,7 +258,67 @@ export const es: Content = {
   },
   privacy: {
     title: 'Política de privacidad',
-    body: [P],
+    updated: 'Última actualización: diciembre de 2026',
+    sections: [
+      {
+        title: 'Quién trata tus datos',
+        body: [`Alejandro Sánchez Cuétara, responsable de esta web. Contacto: ${site.email}.`],
+      },
+      {
+        title: 'Qué datos recojo',
+        body: [
+          'Solo los que envías desde el formulario «¿Qué necesitas?»: nombre, email, empresa (si la indicas), el tipo de consulta, el plazo y tu mensaje.',
+        ],
+      },
+      {
+        title: 'Para qué los uso',
+        body: [
+          'Para responderte y, según lo que elijas, valorar una oferta de empleo o preparar una propuesta para tu proyecto. No los uso para enviarte publicidad ni los cedo a nadie para fines comerciales.',
+        ],
+      },
+      {
+        title: 'Base legal',
+        body: [
+          'Tu consentimiento, que das al marcar la casilla antes de enviar, y la aplicación de medidas precontractuales cuando me pides una propuesta.',
+        ],
+      },
+      {
+        title: 'Cuánto tiempo los guardo',
+        body: [
+          'El tiempo necesario para atender tu consulta. Si no llegamos a colaborar, los borro como máximo 12 meses después del último contacto. Si trabajamos juntos, los conservaré durante los plazos que exija la ley.',
+        ],
+      },
+      {
+        title: 'Quién más interviene',
+        body: [
+          'Para que la web funcione uso estos proveedores, que tratan los datos solo por mi cuenta:',
+          [
+            'Formspree (EE. UU.): recibe el formulario y me lo reenvía por email.',
+            'Google (Gmail): donde recibo y guardo los mensajes.',
+            'Cloudflare: aloja la web y, para servirla y protegerla, procesa datos técnicos como tu dirección IP.',
+          ],
+          'Algunos están fuera del Espacio Económico Europeo. En esos casos, las transferencias se hacen con las garantías que prevé el RGPD, como las cláusulas contractuales tipo de la Comisión Europea o el Marco de Privacidad de Datos UE-EE. UU.',
+        ],
+      },
+      {
+        title: 'Vídeos de YouTube',
+        body: [
+          'Los vídeos usan el modo de privacidad mejorada y no se carga nada de YouTube hasta que pulsas para reproducirlos. Al hacerlo, Google puede usar cookies según su propia política de privacidad.',
+        ],
+      },
+      {
+        title: 'Cookies',
+        body: [
+          'Esta web no usa cookies propias ni herramientas de analítica. Solo guarda en tu navegador el idioma y el tema (claro u oscuro) que eliges, para recordarlos en tu próxima visita.',
+        ],
+      },
+      {
+        title: 'Tus derechos',
+        body: [
+          `Puedes pedir el acceso, la rectificación o la supresión de tus datos, oponerte a su tratamiento, limitarlo, pedir su portabilidad o retirar tu consentimiento en cualquier momento. Escríbeme a ${site.email}. Si crees que no he atendido bien tu solicitud, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).`,
+        ],
+      },
+    ],
     back: 'Volver al inicio',
   },
   notFound: {
