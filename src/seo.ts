@@ -3,10 +3,18 @@ import { site } from './content/site'
 import type { Lang, Seo } from './content/types'
 import { basePath, contents, langOf, LANGS, localize, pagePaths, publishedCases } from './routes'
 
+// Open Graph de `npm run og`: ruta con el hash de su contenido, ancho y alto.
+interface OgImage {
+  path: string
+  width: number
+  height: number
+}
+const ogImages: Record<string, OgImage | undefined> = og
+
 export interface PageMeta extends Seo {
   lang: Lang
   path: string
-  image: string
+  image: OgImage
   // Sin versiones en otro idioma ni canonical: la 404.
   indexable: boolean
 }
@@ -20,7 +28,7 @@ export function pageMeta(pathname: string): PageMeta {
   const lang = langOf(pathname)
   const t = contents[lang]
   const base = basePath(pathname)
-  const page = (seo: Seo, image?: string): PageMeta => ({
+  const page = (seo: Seo, image?: OgImage): PageMeta => ({
     ...seo,
     lang,
     path: localize(base, lang),
@@ -35,8 +43,8 @@ export function pageMeta(pathname: string): PageMeta {
   if (c)
     return page(
       { title: `${c.name} · ${t.seo.caseSuffix}`, description: c.tagline },
-      // Ruta con hash, de `npm run og`; un caso sin imagen propia usa la de por defecto.
-      (og as Record<string, string | undefined>)[`${c.slug}-${lang}`],
+      // Un caso sin imagen propia usa la de por defecto.
+      ogImages[`${c.slug}-${lang}`],
     )
   return { ...page(t.seo.notFound), path: pathname, indexable: false }
 }
@@ -67,9 +75,9 @@ export function headTags(m: PageMeta): string {
     meta('property', 'og:locale', OG_LOCALE[m.lang]),
     meta('property', 'og:title', m.title),
     meta('property', 'og:description', m.description),
-    meta('property', 'og:image', absolute(m.image)),
-    meta('property', 'og:image:width', '2400'),
-    meta('property', 'og:image:height', '1260'),
+    meta('property', 'og:image', absolute(m.image.path)),
+    meta('property', 'og:image:width', String(m.image.width)),
+    meta('property', 'og:image:height', String(m.image.height)),
     meta('name', 'twitter:card', 'summary_large_image'),
   ]
   return tags.join('\n    ')

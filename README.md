@@ -62,10 +62,10 @@ Archivos que hay que aportar en `public/`:
 
 `npm run og` (`scripts/og-image.js`) compone con Playwright, en el tema oscuro de la web:
 
-- `public/og/default-{es,en}.<hash>.png`: la imagen Open Graph por defecto;
+- `public/og/default-{es,en}.<hash>.png`: la imagen Open Graph por defecto, a 1200×630: a doble densidad, su texto pequeño pierde trazos cuando LinkedIn la reduce para el feed;
 - `public/img/proyectos/<slug>/portada.webp` y `.jpg` (800×500, 16:10): la portada de marca de cada tarjeta, al estilo de las tarjetas «Destacado» de LinkedIn;
 - `public/og/<slug>-{es,en}.<hash>.png`: la misma portada a 1200×630 a doble densidad (2400×1260), con un pie «Caso de estudio» o «Case study»;
-- `src/content/og.json`: la ruta de cada Open Graph con el hash (8 caracteres del SHA-256 de su contenido) en el nombre, la que usa `og:image`. Así cada cambio de imagen cambia su URL y LinkedIn no sigue enseñando la de su caché;
+- `src/content/og.json`: la ruta de cada Open Graph con el hash (8 caracteres del SHA-256 de su contenido) en el nombre, su ancho y su alto, que usan `og:image`, `og:image:width` y `og:image:height`. Así cada cambio de imagen cambia su URL y LinkedIn no sigue enseñando la de su caché;
 - `public/img/proyectos/<slug>/cabecera-{800,1600}.{webp,jpg}` (16:8): la misma portada en la cabecera de los casos sin vídeo.
 
 Las tres portadas comparten una línea a media altura: los nombres de RevealLess y SistemaInventario (el centro de la franja que va de las mayúsculas a la línea base) van sobre ella, con su eslogan o subtítulo debajo, y en Madrid Hand la línea pasa entre el isotipo y el nombre, de modo que el logo queda centrado. Son: RevealLess, con su logo con eslogan sobre su marino y los colores de su versión oscura; Madrid Hand, con su logo recoloreado en blanco (desde la versión azul más grande) sobre su marino `#0E1D54`; y SistemaInventario, tipográfica, con el verde del prototipo. Los logos originales van en `brand-src/`, que está en `.gitignore`, así que no se sube ni entra en el build. Para regenerar las portadas hace falta tenerla en local; las imágenes generadas sí se suben.

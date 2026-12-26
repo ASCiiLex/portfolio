@@ -1,8 +1,9 @@
 // Genera, en el tema oscuro de la web:
-// - public/og/default-{es,en}.<hash>.png: Open Graph por defecto (1200×630 a doble densidad: 2400×1260);
+// - public/og/default-{es,en}.<hash>.png: Open Graph por defecto (1200×630, a densidad normal);
 // - public/img/proyectos/<slug>/portada.{webp,jpg}: portada de marca de cada tarjeta (16:10);
-// - public/og/<slug>-{es,en}.<hash>.png: la misma portada como Open Graph de cada caso (también 2400×1260);
-// - src/content/og.json: la ruta con hash de cada Open Graph, la que usa og:image;
+// - public/og/<slug>-{es,en}.<hash>.png: la misma portada como Open Graph de cada caso (1200×630 a doble
+//   densidad: 2400×1260);
+// - src/content/og.json: ruta con hash, ancho y alto de cada Open Graph, los que declaran las og:image*;
 // - public/img/proyectos/<slug>/cabecera-{800,1600}.{webp,jpg}: la misma portada en la cabecera del caso
 //   (16:8), solo en los casos con `size.head`: los que no tienen vídeo, que ahí tiene preferencia.
 // Los logos salen de brand-src/, que no se sube al repositorio ni entra en el build.
@@ -62,7 +63,9 @@ const defaultHtml = ({ before, accent, after }) => `<!doctype html>
 
 const browser = await chromium.launch()
 const page = await browser.newPage()
-// Los Open Graph, a doble densidad: LinkedIn los recomprime y a 1×, el texto y los logos se emborronan.
+// Los Open Graph de los casos, a doble densidad: LinkedIn los recomprime y a 1× sus logos se emborronan.
+// El de la portada no: su texto pequeño y fino pierde trazos al reducirlo desde 2400 hasta los ≈550 px
+// del feed, y a 1200×630 se lee mejor.
 const hd = await browser.newPage({ deviceScaleFactor: 2 })
 
 // Logo recortado a su contenido visible; `recolor` cambia cada píxel opaco según su canal verde.
@@ -209,14 +212,15 @@ const ogPaths = {}
 const writeOg = async (name, png) => {
   const file = `${name}.${createHash('sha256').update(png).digest('hex').slice(0, 8)}.png`
   await writeFile(join(out, file), png)
-  ogPaths[name] = `/og/${file}`
+  // Ancho y alto, de la cabecera IHDR (bytes 16 a 23).
+  ogPaths[name] = { path: `/og/${file}`, width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
 }
 
 // Fuera las de la ejecución anterior: con otro hash ya no las enlaza nadie.
 await rm(out, { recursive: true, force: true })
 await mkdir(out, { recursive: true })
 for (const [lang, text] of Object.entries(LANGS)) {
-  await writeOg(`default-${lang}`, await shoot(defaultHtml(text), 1200, 630, {}, hd))
+  await writeOg(`default-${lang}`, await shoot(defaultHtml(text), 1200, 630, {}))
 }
 
 // Tamaño natural de cada contenido y altura de su ancla, medidos con zoom 1. En el texto, el nombre va de

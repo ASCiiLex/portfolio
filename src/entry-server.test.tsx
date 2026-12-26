@@ -22,7 +22,7 @@ describe('prerender', () => {
       `<link rel="alternate" hreflang="en" href="${site.url}/en/proyectos/revealless" />`,
     )
     expect(html).toContain(
-      `<meta property="og:image" content="${site.url}${og['revealless-es']}" />`,
+      `<meta property="og:image" content="${site.url}${og['revealless-es'].path}" />`,
     )
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />')
     // El contenido va renderizado, no solo las etiquetas.
@@ -34,13 +34,13 @@ describe('prerender', () => {
     const html = renderPage(template, '/en/proyectos/revealless')
     expect(html).toContain('<html lang="en">')
     expect(html).toContain('<title>RevealLess · Case study · Alejandro Sánchez Cuétara</title>')
-    expect(html).toContain(`content="${site.url}${og['revealless-en']}"`)
+    expect(html).toContain(`content="${site.url}${og['revealless-en'].path}"`)
     expect(html).toContain(`<meta property="og:locale" content="en_GB" />`)
   })
 
   it('las páginas sin imagen propia usan la Open Graph por defecto de su idioma', () => {
     expect(renderPage(template, '/en/privacidad')).toContain(
-      `content="${site.url}${og['default-en']}"`,
+      `content="${site.url}${og['default-en'].path}"`,
     )
   })
 
@@ -61,10 +61,10 @@ describe('prerender', () => {
   })
 
   it('cada caso publicado tiene en public/ su portada (WebP y JPEG) y su Open Graph por idioma', () => {
-    const paths: Record<string, string | undefined> = og
+    const images: Record<string, { path: string } | undefined> = og
     for (const lang of LANGS) {
       for (const c of publishedCases(contents[lang])) {
-        const files = [`${c.card}.webp`, `${c.card}.jpg`, paths[`${c.slug}-${lang}`]]
+        const files = [`${c.card}.webp`, `${c.card}.jpg`, images[`${c.slug}-${lang}`]?.path]
         for (const f of files) expect(inPublic, f).toContain(`/public${f}`)
       }
     }
@@ -72,7 +72,7 @@ describe('prerender', () => {
 
   it('cada Open Graph lleva en el nombre el hash de su contenido, y en public/og no sobra ninguna', () => {
     // Si la imagen cambia sin cambiar el nombre, LinkedIn seguiría enseñando la de su caché.
-    for (const [name, path] of Object.entries(og)) {
+    for (const [name, { path }] of Object.entries(og)) {
       const hash = createHash('sha256')
         .update(readFileSync(`./public${path}`))
         .digest('hex')
@@ -80,22 +80,31 @@ describe('prerender', () => {
     }
     expect(inPublic.filter((f) => f.startsWith('/public/og/')).sort()).toEqual(
       Object.values(og)
-        .map((p) => `/public${p}`)
+        .map((i) => `/public${i.path}`)
         .sort(),
     )
   })
 
-  it('cada Open Graph mide lo que declaran og:image:width y og:image:height, y pesa menos de 5 MB', () => {
-    const html = renderPage(template, '/')
-    const declared = ['width', 'height'].map(
-      (k) => html.match(new RegExp(`og:image:${k}" content="(\\d+)"`))?.[1],
-    )
-    for (const f of inPublic.filter((f) => f.startsWith('/public/og/'))) {
-      const png = readFileSync(`.${f}`)
+  it('cada página declara en og:image:width y og:image:height lo que mide su Open Graph, de menos de 5 MB', () => {
+    for (const url of outputPaths()) {
+      const html = renderPage(template, url)
+      const tag = (k: string) => html.match(new RegExp(`og:image${k}" content="([^"]+)"`))?.[1]
+      const png = readFileSync(`./public${tag('')?.replace(site.url, '')}`)
       // Ancho y alto van en la cabecera IHDR, en los bytes 16 a 23.
-      expect([png.readUInt32BE(16), png.readUInt32BE(20)].map(String), f).toEqual(declared)
-      expect(png.length, f).toBeLessThan(5 * 1024 * 1024)
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)].map(String), url).toEqual([
+        tag(':width'),
+        tag(':height'),
+      ])
+      expect(png.length, url).toBeLessThan(5 * 1024 * 1024)
     }
+  })
+
+  it('la Open Graph de la portada va a 1200×630 y las de los casos, a doble densidad', () => {
+    // A 2400 de ancho, el texto pequeño de la portada pierde trazos al reducirlo para el feed.
+    for (const [name, { width, height }] of Object.entries(og))
+      expect([width, height], name).toEqual(
+        name.startsWith('default-') ? [1200, 630] : [2400, 1260],
+      )
   })
 
   it('cada captura y portada de vídeo tiene en public/ su WebP y su JPEG en cada ancho', () => {
@@ -117,7 +126,7 @@ describe('prerender', () => {
   it('el caso de RevealLess no usa una captura como Open Graph ni carga YouTube al servirse', () => {
     const html = renderPage(template, '/proyectos/revealless')
     expect(html).toContain(
-      '<meta property="og:image" content="' + site.url + og['revealless-es'] + '" />',
+      '<meta property="og:image" content="' + site.url + og['revealless-es'].path + '" />',
     )
     expect(html).toContain('video-portada-1280.jpg')
     expect(html).toContain('fichas-personaje-1871.jpg')
